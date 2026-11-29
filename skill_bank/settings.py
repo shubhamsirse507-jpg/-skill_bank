@@ -272,6 +272,12 @@ BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
 BREVO_SENDER_EMAIL = os.environ.get('BREVO_SENDER_EMAIL', EMAIL_HOST_USER or '').strip()
 BREVO_SENDER_NAME = os.environ.get('BREVO_SENDER_NAME', 'Skill-Verse').strip()
 
+# Ollama Local AI — Skye chatbot
+# Local dev:  http://127.0.0.1:11434
+# Production: set OLLAMA_HOST to your Cloudflare Tunnel URL in Render env vars
+#             e.g. https://xxxx.trycloudflare.com
+OLLAMA_HOST = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434').rstrip('/')
+
 # ---------------------------------------------------------------------------
 # Security & Cloud Proxy Configuration
 # ---------------------------------------------------------------------------

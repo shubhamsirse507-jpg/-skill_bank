@@ -8,8 +8,21 @@
 # Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 # .\.venv\Scripts\Activate.ps1
 
-# ─────────────────────────────────────────────────────────────
-# ONE COMMAND — Start Ollama + Django together
-# Run this in PowerShell from D:\Django_framework\skill_bank
-# ─────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Start Ollama + Django together (one command)
+# ─────────────────────────────────────────────────────────────────────────────
 Start-Process -FilePath "C:\Users\shubh\AppData\Local\Programs\Ollama\ollama.exe" -ArgumentList "serve" -WindowStyle Normal; Start-Sleep -Seconds 2; .\.venv\Scripts\python.exe manage.py runserver
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. For Render production — expose local Ollama via Cloudflare Tunnel
+#    (Run this AFTER setup: download cloudflared.exe first — see start_ollama_tunnel.ps1)
+# ─────────────────────────────────────────────────────────────────────────────
+# Step A: Run the tunnel script (shows a public URL like https://xxxx.trycloudflare.com)
+#         .\start_ollama_tunnel.ps1
+#
+# Step B: Copy the public URL and set it in Render dashboard:
+#         OLLAMA_HOST = https://xxxx.trycloudflare.com
+#
+# Step C: Auto-start Ollama on Windows login (run ONCE as Administrator):
+#         .\setup_ollama_autostart.ps1
+# ─────────────────────────────────────────────────────────────────────────────
