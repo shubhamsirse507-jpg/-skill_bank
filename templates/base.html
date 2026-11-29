@@ -14,14 +14,15 @@
     <link rel="stylesheet" href="{% static 'theme/base.css' %}">
     <style>
         @keyframes navpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.5)}}
+        /* Remove browser default margin so navbar sits flush at top */
+        html, body { margin: 0; padding: 0; }
         /* Match Dashboard navbar exactly */
         .base-navbar {
             background: white !important;
-            box-shadow: 0 2px 15px rgba(14, 125, 115, 0.08);
+            box-shadow: none;
             border-bottom: 1px solid rgba(0,0,0,0.06);
             padding: 10px 20px;
-            position: sticky;
-            top: 0;
+            position: relative;
             z-index: 1000;
         }
         .base-navbar .navbar-brand {
@@ -176,7 +177,11 @@
 </head>
 <body class="page-bg">
 
+    <!-- Sticky nav wrapper — both bars (mobile + desktop) scroll as one flush unit -->
+    <div style="position:sticky; top:0; z-index:1050; margin:0; padding:0; background:white;">
+
     {% include 'partials/mobile_header.html' %}
+
 
     <!-- Global Navigation Bar — matches Dashboard navbar -->
     <nav class="navbar base-navbar navbar-expand-lg">
@@ -277,7 +282,7 @@
 
     {% if user.is_authenticated %}
     <!-- Unified Topbar Quick-Nav Strip -->
-    <div style="display:flex; align-items:center; gap:4px; background:linear-gradient(135deg,#0f172a 0%,#0c3832 100%); padding:8px 24px; overflow-x:auto; width:100%; box-sizing:border-box; scrollbar-width:none; -webkit-overflow-scrolling:touch; position:sticky; top:0; z-index:1040; margin:0;">
+    <div style="display:flex; align-items:center; gap:4px; background:linear-gradient(135deg,#0f172a 0%,#0c3832 100%); padding:8px 24px; overflow-x:auto; width:100%; box-sizing:border-box; scrollbar-width:none; -webkit-overflow-scrolling:touch; margin:0;">
         <a href="/user/dashboard/" class="text-decoration-none px-3 py-1 rounded-3 fw-semibold" style="font-size:0.84rem; color:{% if '/user/dashboard' in request.path %}#fff; background:linear-gradient(135deg,#0c6c63,#14b8a6){% else %}rgba(255,255,255,0.82){% endif %}; white-space:nowrap;">
             <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
         </a>
@@ -304,6 +309,7 @@
         </a>
     </div>
     {% endif %}
+    </div><!-- /sticky nav wrapper -->
 
     <!-- Floating Auto-Dismiss Toast Notifications -->
     {% if messages %}
