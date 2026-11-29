@@ -28,7 +28,7 @@ def chat_api(request):
     try:
         data = json.loads(request.body.decode('utf-8'))
         prompt = data.get('message', '').strip()
-        provider = data.get('provider', 'gemini')
+        provider = data.get('provider', 'ollama')
         image_data = data.get('image', None)
 
         if not prompt and not image_data:

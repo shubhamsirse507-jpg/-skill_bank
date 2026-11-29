@@ -1,4 +1,4 @@
-﻿/* ========================================
+/* ========================================
    AI CHAT BOAT — Django Integration JS
    Multimodal Voice (Mic) & Vision (Camera)
    ======================================== */
@@ -215,7 +215,7 @@ async function sendMessage() {
   dom.sendBtn.disabled = true;
   showTyping();
 
-  const selectedModel = document.getElementById('modelSelector') ? document.getElementById('modelSelector').value : 'gemini';
+  const selectedModel = document.getElementById('modelSelector') ? document.getElementById('modelSelector').value : 'ollama';
   let reply = '';
   let providerName = '🤖 AI Chat Boat';
 

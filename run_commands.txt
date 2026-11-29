@@ -1,4 +1,4 @@
-﻿# Skill-Verse — Run these commands in your terminal after the previous session
+# Skill-Verse — Run these commands in your terminal after the previous session
 
 # 1. Run directly with .venv Python (avoids PowerShell .ps1 ExecutionPolicy blocks)
 .\.venv\Scripts\python.exe manage.py migrate
@@ -7,3 +7,9 @@
 # Optional: if you want `python` without the path in PowerShell, allow local scripts once:
 # Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 # .\.venv\Scripts\Activate.ps1
+
+# ─────────────────────────────────────────────────────────────
+# ONE COMMAND — Start Ollama + Django together
+# Run this in PowerShell from D:\Django_framework\skill_bank
+# ─────────────────────────────────────────────────────────────
+Start-Process -FilePath "C:\Users\shubh\AppData\Local\Programs\Ollama\ollama.exe" -ArgumentList "serve" -WindowStyle Normal; Start-Sleep -Seconds 2; .\.venv\Scripts\python.exe manage.py runserver
