@@ -1,0 +1,16 @@
+{
+  "name": "webrtc-meet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted WebRTC video conferencing platform (mediasoup SFU)",
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build:all": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test:all": "npm --prefix server run test:phase5",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.0"
+  }
+}

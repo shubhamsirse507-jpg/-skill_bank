@@ -1,0 +1,29 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+
+# Environment & secrets (NEVER commit these)
+.env
+.env.local
+.env.production
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+data/
+
+# Recordings / uploads
+recordings/
+uploads/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db

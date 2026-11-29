@@ -1,0 +1,35 @@
+{
+  "name": "webrtc-meet-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted WebRTC video conferencing signaling and mediasoup SFU server",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/index.js",
+    "check:prod": "node scripts/check-prod.mjs",
+    "test:limit": "node scripts/simulate-10-users.mjs",
+    "test:phase2": "node scripts/test-phase2-signaling.mjs",
+    "test:phase3": "node scripts/test-phase3-sfu.mjs",
+    "test:phase4": "node scripts/test-phase4-interactions.mjs",
+    "test:phase5": "node scripts/test-phase5-permissions.mjs",
+    "test:phaseb": "node scripts/test-phase-b-django-jwt.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "helmet": "8.0.0",
+    "jsonwebtoken": "9.0.2",
+    "mediasoup": "3.32.2",
+    "socket.io": "4.8.1"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "11.10.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.1"
+  }
+}

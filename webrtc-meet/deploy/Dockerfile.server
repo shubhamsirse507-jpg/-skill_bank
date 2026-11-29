@@ -1,0 +1,33 @@
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json .
+RUN npm install --omit=dev
+
+COPY src ./src
+COPY scripts ./scripts
+RUN node scripts/build.mjs
+
+###############################################################################
+
+FROM node:22-alpine
+
+# mediasoup C++ worker needs Python + build tools (alpine)
+RUN apk add --no-cache python3 make g++ linux-headers
+
+WORKDIR /app
+
+COPY --from=builder /app/package.json .
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+
+RUN mkdir -p /app/data /var/log/webrtc-meet
+
+ENV NODE_ENV=production
+EXPOSE 4000
+# mediasoup UDP/TCP relay ports — must match MEDIASOUP_MIN_PORT/MAX_PORT in .env
+EXPOSE 40000-40100/udp
+EXPOSE 40000-40100/tcp
+
+CMD ["node", "dist/index.js"]
