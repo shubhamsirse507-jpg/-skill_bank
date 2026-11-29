@@ -47,7 +47,7 @@ def setup_demo_accounts():
     teacher_user, _ = User.objects.get_or_create(
         username='demoteacher',
         defaults={
-            'email': 'teacher@Skill-Verse.com',
+            'email': 'skillbank2026@gmail.com',
             'first_name': 'Sarah',
             'last_name': 'Connor',
             'is_active': True,
@@ -69,7 +69,7 @@ def setup_demo_accounts():
     admin_user, _ = User.objects.get_or_create(
         username='admin',
         defaults={
-            'email': 'admin@Skill-Verse.com',
+            'email': 'skillbank2026@gmail.com',
             'first_name': 'System',
             'last_name': 'Admin',
             'is_staff': True,
