@@ -11,7 +11,12 @@ def unread_counts(request):
         nav_unread_notifications  – unread Notification objects for current user
         nav_unread_messages       – unread messages across all conversations
     """
-    if not request.user.is_authenticated:
+    try:
+        is_auth = request.user.is_authenticated
+    except Exception:
+        is_auth = False
+
+    if not is_auth:
         return {
             'nav_unread_notifications': 0,
             'nav_unread_messages': 0,

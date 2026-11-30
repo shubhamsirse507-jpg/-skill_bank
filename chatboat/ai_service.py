@@ -65,44 +65,38 @@ def is_skill_related(prompt: str) -> bool:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-def call_ollama_ai(prompt, model="llama3.2:1b", image_data=None):
-    """
-    Call Local Ollama API (100% Offline, Free, Zero API Keys!).
-    Uses OLLAMA_HOST from settings/env — supports local AND Cloudflare Tunnel URLs.
-    e.g. http://localhost:11434  OR  https://xxxx.trycloudflare.com
-    Skye is restricted to skills/learning topics via system prompt.
-    """
-    base_url = getattr(settings, 'OLLAMA_HOST', 'http://127.0.0.1:11434').rstrip('/')
-    url = f"{base_url}/api/generate"
-    # Prepend system prompt so Ollama stays on-topic
-    full_prompt = f"{_SKYE_SYSTEM_PROMPT}\n\nUser: {prompt}\nSkye:"
+def call_groq_api(prompt, api_key, model="llama-3.1-8b-instant"):
+    """Call Groq OpenAI-compatible Chat Completions API."""
+    if not api_key:
+        raise ValueError("Groq API key missing")
+
+    url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
         "model": model,
-        "prompt": full_prompt,
-        "stream": False,
-        "options": {
-            "temperature": 0.7,
-            "num_predict": 400
-        }
+        "messages": [
+            {"role": "system", "content": _SKYE_SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.7,
+        "max_tokens": 500,
     }
-
-    if image_data and "base64," in image_data:
-        try:
-            b64_data = image_data.split("base64,")[1]
-            payload["images"] = [b64_data]
-            payload["model"] = "llava" # Vision model if available
-        except Exception:
-            pass
-
     data = json.dumps(payload).encode('utf-8')
-    req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}, method='POST')
-
-    with urllib.request.urlopen(req, timeout=25) as response:
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {api_key}',
+            'User-Agent': 'SkillVerse-Skye/1.0',
+        },
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=14) as response:
         res_data = json.loads(response.read().decode('utf-8'))
-        text = res_data.get('response', '').strip()
+        text = res_data['choices'][0]['message']['content'].strip()
         if text:
             return text
-    raise ValueError("Ollama returned empty response")
+    raise ValueError("Groq returned empty response")
 
 
 def call_pollinations_ai(prompt):
@@ -207,21 +201,9 @@ def call_gemini_api(prompt, api_key, image_data=None):
         return res_data['candidates'][0]['content']['parts'][0]['text']
 
 
-def get_installed_ollama_models():
-    """Return list of locally installed Ollama model names. Supports OLLAMA_HOST env."""
-    try:
-        base_url = getattr(settings, 'OLLAMA_HOST', 'http://127.0.0.1:11434').rstrip('/')
-        req = urllib.request.Request(f"{base_url}/api/tags", method="GET")
-        with urllib.request.urlopen(req, timeout=3) as response:
-            data = json.loads(response.read().decode("utf-8"))
-            return [m.get("name") for m in data.get("models", []) if m.get("name")]
-    except Exception:
-        return []
-
-
-def generate_ai_response(prompt, requested_provider="ollama", image_data=None):
+def generate_ai_response(prompt, requested_provider="gemini", image_data=None):
     """
-    Generate AI response using Local Ollama ONLY (no Gemini/cloud API keys)
+    Generate AI response via cloud/public APIs (Gemini, Groq, DuckDuckGo, Pollinations)
     with Skill_Data knowledge base enrichment and offline fallback.
     Skye is restricted to skill/learning topics — off-topic questions are blocked.
     """
@@ -234,6 +216,7 @@ def generate_ai_response(prompt, requested_provider="ollama", image_data=None):
             "response": _OFF_TOPIC_REPLY,
         }
     # ─────────────────────────────────────────────────────────────────────────
+
     # 1. Fetch skill context from Skill_Data knowledge base
     skill_context = query_skill_bank_data(prompt)
     enriched_prompt = prompt
@@ -247,48 +230,54 @@ def generate_ai_response(prompt, requested_provider="ollama", image_data=None):
     if image_data:
         enriched_prompt = f"[User attached an image / camera capture for analysis]\n{enriched_prompt}"
 
-    # Priority 1: Local Ollama (auto-detect installed models first, then common defaults)
-    installed_models = get_installed_ollama_models()
-    candidate_models = installed_models if installed_models else [
-        "llama3.2:1b",
-        "llama3.2:latest",
-        "llama3.2",
-        "phi3:mini",
-        "mistral",
-    ]
+    system_prompt_input = f"{_SKYE_SYSTEM_PROMPT}\n\n{enriched_prompt}"
+
+    import os
+    gemini_key = getattr(settings, 'GEMINI_API_KEY', '') or os.environ.get('GEMINI_API_KEY', '')
+    groq_key = getattr(settings, 'GROQ_API_KEY', '') or os.environ.get('GROQ_API_KEY', '')
+
+    pipeline = []
+    if requested_provider == "groq" and groq_key:
+        pipeline.append(("Groq Llama 3.1", lambda p: call_groq_api(p, groq_key)))
+
+    if gemini_key:
+        pipeline.append(("Google Gemini 1.5 Flash", lambda p: call_gemini_api(system_prompt_input, gemini_key, image_data=image_data)))
+    if groq_key and requested_provider != "groq":
+        pipeline.append(("Groq Llama 3.1", lambda p: call_groq_api(p, groq_key)))
+
+    # Free Public API Gateways (No API Key Required)
+    pipeline.append(("Free AI (DuckDuckGo GPT-4o)", lambda p: call_duckduckgo_ai(system_prompt_input)))
+    pipeline.append(("Free AI (Pollinations)", lambda p: call_pollinations_ai(system_prompt_input)))
 
     errors = []
-    for model_name in candidate_models:
+    for name, func in pipeline:
         try:
-            logger.info(f"Trying Local Ollama model: {model_name}")
-            response = call_ollama_ai(enriched_prompt, model=model_name, image_data=image_data)
+            logger.info(f"Trying AI Provider: {name}")
+            response = func(enriched_prompt)
             if response and len(response.strip()) > 0:
                 return {
                     "success": True,
-                    "provider_used": f"Local Ollama ({model_name})",
+                    "provider_used": name,
                     "response": response,
                 }
         except Exception as e:
-            err_str = f"Local Ollama ({model_name}) Error: {str(e)}"
+            err_str = f"{name} Error: {str(e)}"
             logger.warning(err_str)
             errors.append(err_str)
 
-    # Priority 2: Local Skill_Data Knowledge fallback (zero external APIs)
+    # Local Skill_Data Knowledge fallback
     if skill_context:
-        fallback_res = (
-            f"### 📚 Skill-Verse Knowledge Response\n\n{skill_context}\n\n"
-            f"---\n*💡 Local Ollama is offline right now. Start it with `ollama run llama3.2:1b` for full conversational AI.*"
-        )
+        fallback_res = f"### 📚 Skill-Verse Knowledge Response\n\n{skill_context}"
     else:
         fallback_res = (
             f"Here is what I found for **'{prompt}'**:\n\n"
             f"Skill-Verse connects learners worldwide to trade skills! "
-            f"Start Local Ollama (`ollama run llama3.2:1b`) on your PC for full offline local AI generation."
+            f"Ask me about coding, design, music, languages, or finding a skill-swap partner."
         )
 
     return {
         "success": True,
-        "provider_used": "Skill-Verse Local Knowledge Base (Ollama Offline)",
+        "provider_used": "Skill-Verse Knowledge Base",
         "response": fallback_res,
         "errors": errors,
     }

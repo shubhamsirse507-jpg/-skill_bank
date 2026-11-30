@@ -2712,7 +2712,7 @@
       const res = await fetch('/chat/api/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: prompt, provider: 'ollama', image: curImg })
+        body: JSON.stringify({ message: prompt, provider: 'gemini', image: curImg })
       });
       const data = await res.json();
       removeTypingIndicator();

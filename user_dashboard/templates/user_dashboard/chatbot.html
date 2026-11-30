@@ -281,7 +281,7 @@
             const res = await fetch('/chat/api/send/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: msg, provider: 'ollama', image: curImg })
+                body: JSON.stringify({ message: msg, provider: 'gemini', image: curImg })
             });
             const data = await res.json();
             const temp = document.getElementById(tempId);

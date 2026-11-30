@@ -215,7 +215,7 @@ async function sendMessage() {
   dom.sendBtn.disabled = true;
   showTyping();
 
-  const selectedModel = document.getElementById('modelSelector') ? document.getElementById('modelSelector').value : 'ollama';
+  const selectedModel = document.getElementById('modelSelector') ? document.getElementById('modelSelector').value : 'gemini';
   let reply = '';
   let providerName = '🤖 AI Chat Boat';
 
