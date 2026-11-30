@@ -30,6 +30,12 @@ def _ensure_runtime_setup():
             logger.warning("Missing core DB tables on boot; running migrate --noinput...")
             call_command('migrate', '--noinput', verbosity=1)
 
+        from django.contrib.auth.models import User
+        if not User.objects.filter(username='demouser').exists():
+            logger.warning("Demo users missing on boot; seeding demo accounts...")
+            from create_demo_users import setup_demo_accounts
+            setup_demo_accounts()
+
         static_root = Path(settings.STATIC_ROOT)
         if not settings.DEBUG and not static_root.exists():
             logger.warning("STATIC_ROOT missing on boot; running collectstatic --noinput...")

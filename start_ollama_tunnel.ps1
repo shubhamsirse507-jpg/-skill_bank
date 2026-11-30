@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Skill-Verse — Start Ollama + Cloudflare Tunnel
 # Run this ONCE after every reboot (or add to Task Scheduler)
 # 

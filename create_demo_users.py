@@ -2,8 +2,9 @@ import os
 import django
 from datetime import date, time
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'skill_bank.settings')
-django.setup()
+if __name__ == '__main__':
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'skill_bank.settings')
+    django.setup()
 
 from fix_missing_tables import fix_schema
 from django.contrib.auth.models import User
