@@ -7,6 +7,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 
 echo "=== 2. Collecting static files ==="
+mkdir -p staticfiles
 python manage.py collectstatic --no-input
 
 echo "=== 3. Running database migrations ==="
