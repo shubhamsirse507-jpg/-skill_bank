@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.sqlite
+*.sqlite-*
+data/
+*.tgz
+*.bak
+test-result.txt
+full-check.txt
+server-log.txt
+debug-output*.txt

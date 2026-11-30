@@ -530,11 +530,33 @@ def live_room(request, room_id=None):
     """In-app live video room with camera, mic, screen share, 15-minute timer & payout."""
     from django.utils import timezone
     from payments.models import Wallet, WalletTransaction, PaymentReceipt
+    from django.conf import settings
+    import time
 
     room_name = f"Skill-VerseRoom-{room_id or 'General'}"
     doubt = None
     remaining_seconds = 900 # 15 minutes default
     is_doubt_session = False
+
+    # ── Generate signed JWT so the user logs into webrtc-meet automatically ──
+    meet_token = ''
+    try:
+        import jwt as pyjwt
+        payload = {
+            'sub': str(request.user.id),
+            'username': request.user.username,
+            'room': room_name,
+            'iat': int(time.time()),
+            'exp': int(time.time()) + 3600,  # 1-hour token
+        }
+        secret = getattr(settings, 'WEBRTC_JWT_SECRET', settings.SECRET_KEY[:32])
+        meet_token = pyjwt.encode(payload, secret, algorithm='HS256')
+        if isinstance(meet_token, bytes):
+            meet_token = meet_token.decode('utf-8')
+    except Exception:
+        meet_token = ''  # Non-fatal: iframe will open without auto-login
+
+    webrtc_meet_url = getattr(settings, 'WEBRTC_MEET_URL', 'http://localhost:5173')
 
     # Check if room_id is associated with a DoubtCall ID
     if room_id:
@@ -604,6 +626,8 @@ def live_room(request, room_id=None):
         'doubt': doubt,
         'remaining_seconds': remaining_seconds,
         'is_doubt_session': is_doubt_session,
+        'meet_token': meet_token,
+        'webrtc_meet_url': webrtc_meet_url,
     })
 
 
