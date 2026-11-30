@@ -18,11 +18,11 @@ Start-Process -FilePath "C:\Users\shubh\AppData\Local\Programs\Ollama\ollama.exe
 #    (Run this AFTER setup: download cloudflared.exe first — see start_ollama_tunnel.ps1)
 # ─────────────────────────────────────────────────────────────────────────────
 # Step A: Run the tunnel script (shows a public URL like https://xxxx.trycloudflare.com)
-#         .\start_ollama_tunnel.ps1
+#         powershell -ExecutionPolicy Bypass -File .\start_ollama_tunnel.ps1
 #
 # Step B: Copy the public URL and set it in Render dashboard:
 #         OLLAMA_HOST = https://xxxx.trycloudflare.com
 #
 # Step C: Auto-start Ollama on Windows login (run ONCE as Administrator):
-#         .\setup_ollama_autostart.ps1
+#         powershell -ExecutionPolicy Bypass -File .\setup_ollama_autostart.ps1
 # ─────────────────────────────────────────────────────────────────────────────
