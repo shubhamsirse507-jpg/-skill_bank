@@ -59,3 +59,19 @@ desktop.ini
 
 db.sqlite3
 *.sqlite3
+node_modules/
+*.sqlite
+*.sqlite-*
+*.db
+*.tgz
+*.bak
+*.pem
+data/
+screenshots/
+test-result.txt
+full-check.txt
+server-log.txt
+client-log.txt
+debug-output*.txt
+report*.txt
+e2e-results.json
