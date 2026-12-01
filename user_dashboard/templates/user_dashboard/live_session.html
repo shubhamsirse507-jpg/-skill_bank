@@ -1,25 +1,25 @@
 {% extends 'user_dashboard/base.html' %}
 {% load static %}
 
-{% block title %}Live Session — Skill-Verse{% endblock %}
+{% block title %}Conference Call — Skill-Verse{% endblock %}
 
 {% block content %}
 <div class="container mt-4" style="max-width: 900px;">
 
     <div class="d-flex align-items-center mb-4">
         <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm me-3">← Back</a>
-        <h2 class="fw-bold mb-0">🎥 Live Session</h2>
+        <h2 class="fw-bold mb-0">🎥 Conference Call</h2>
     </div>
 
     <!-- Session Status Banner -->
     <div class="card border-0 shadow rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: white;">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div>
-                <h4 class="fw-bold mb-1">Ready to Start a Live Skill Session?</h4>
-                <p class="mb-0" style="opacity:.9;">Connect with your exchange partners via video call or join a scheduled session.</p>
+                <h4 class="fw-bold mb-1">Ready to Start a Conference Call?</h4>
+                <p class="mb-0" style="opacity:.9;">Connect with your exchange partners via conference call or join a scheduled session.</p>
             </div>
             <button class="btn btn-light fw-bold px-4 rounded-pill" onclick="startSession()">
-                <i class="bi bi-camera-video-fill me-2"></i> Start Session
+                <i class="bi bi-camera-video-fill me-2"></i> Start Conference Call
             </button>
         </div>
     </div>

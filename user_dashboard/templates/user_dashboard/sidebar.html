@@ -231,7 +231,7 @@
         <i class="fa-solid fa-bell"></i> Notifications
     </a>
     <a href="{% url 'live_session' %}" {% if request.resolver_match.url_name == 'live_session' %}class="active"{% endif %}>
-        <i class="fa-solid fa-video"></i> Live Session
+        <i class="fa-solid fa-video"></i> Conference Call
     </a>
     <a href="{% url 'batches' %}" {% if request.resolver_match.url_name == 'batches' or request.resolver_match.url_name == 'batches_direct' %}class="active"{% endif %}>
         <i class="fa-solid fa-layer-group"></i> Batches
@@ -319,7 +319,7 @@
 
         <a class="sb-menu-item {% if request.resolver_match.url_name == 'live_session' %}active{% endif %}"
            href="{% url 'live_session' %}">
-            <i class="fa-solid fa-video"></i><span>Live Session</span>
+            <i class="fa-solid fa-video"></i><span>Conference Call</span>
         </a>
 
         <a class="sb-menu-item {% if request.resolver_match.url_name == 'batches' or request.resolver_match.url_name == 'batches_direct' %}active{% endif %}"

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Live Sessions — Skill-Verse{% endblock %}
+{% block title %}Conference Call — Skill-Verse{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -175,8 +175,8 @@
     <div class="ls-hero-inner">
       <div>
         <div class="live-dot"><span></span> LIVE</div>
-        <h1>🎥 Live Sessions</h1>
-        <p>Instant doubt-solving calls and dedicated video rooms — everything you need for real-time learning, all in one place.</p>
+        <h1>🎥 Conference Call</h1>
+        <p>Instant doubt-solving calls and dedicated conference rooms — everything you need for real-time learning, all in one place.</p>
         <div class="hero-stats">
           <div class="hero-stat"><strong>{{ doubts|length }}</strong><span>Active Doubts</span></div>
           <div class="hero-stat"><strong>15 min</strong><span>Avg Response</span></div>
@@ -188,7 +188,7 @@
           ⚡ Ask a Doubt Now
         </button>
         <button onclick="switchTab('room', document.querySelectorAll('.ls-tab-btn')[1])" class="hero-btn-outline">
-          🎥 Enter Live Room
+          🎥 Enter Conference Call
         </button>
       </div>
     </div>
@@ -201,7 +201,7 @@
       {% if doubts %}<span style="background:rgba(14,125,115,0.2);color:#0e7d73;font-size:0.72rem;font-weight:800;padding:2px 9px;border-radius:99px;">{{ doubts|length }}</span>{% endif %}
     </button>
     <button class="ls-tab-btn" id="tab-room" onclick="switchTab('room', this)">
-      🎥 Live Video Room
+      🎥 Conference Call Room
     </button>
   </div>
 
@@ -282,7 +282,7 @@
           </div>
         </div>
         <a href="{% url 'live_room' room_id=doubt.id %}" class="join-btn">
-          <i class="fa-solid fa-video"></i> Join Video Call
+          <i class="fa-solid fa-video"></i> Join Conference Call
         </a>
       </div>
       {% endfor %}
@@ -304,7 +304,7 @@
     <!-- Room Launcher -->
     <div class="room-launcher">
       <span class="room-icon">🎥</span>
-      <h2>Launch Your Live Video Room</h2>
+      <h2>Launch Your Conference Call</h2>
       <p>Enter a room name (or use a generated one) and start a private Skill-Verse live session with camera, mic, screen share, and in-call chat.</p>
 
       <div class="room-input-row">

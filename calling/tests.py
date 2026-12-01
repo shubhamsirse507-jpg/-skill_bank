@@ -243,6 +243,6 @@ class PhaseACallingTests(TestCase):
         self.client.force_login(self.alice)
         page = self.client.get('/bookings/room/batch-99/?kind=batch')
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, 'Skill-Verse Live Video Room')
+        self.assertContains(page, 'Skill-Verse Conference Call')
         self.assertContains(page, '/api/v1/calling/rooms/')
 

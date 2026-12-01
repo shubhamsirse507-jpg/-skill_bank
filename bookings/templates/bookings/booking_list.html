@@ -239,7 +239,7 @@
                     {% else %}
                     {% with bkid=booking.id|stringformat:'s' %}
                     <a href="{% url 'live_room' room_id='booking-'|add:bkid %}" class="join-btn">
-                        <i class="fa-solid fa-video"></i> Join In-App Call
+                        <i class="fa-solid fa-video"></i> Join Conference Call
                     </a>
                     {% endwith %}
                     {% endif %}

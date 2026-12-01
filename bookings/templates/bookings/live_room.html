@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Live Video Session — Skill-Verse{% endblock %}
+{% block title %}Conference Call — Skill-Verse{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -358,7 +358,7 @@
       <div class="live-dot"></div>
       <div>
         <h2 style="font-size: 1.18rem; font-weight: 800; color: #111827; margin: 0; font-family: 'Outfit', sans-serif;">
-          Skill-Verse Live Video Room
+          Skill-Verse Conference Call
         </h2>
         <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
           <span style="font-size: 0.8rem; color: #6b7280;">Room: <strong>{{ room_name }}</strong></span>
@@ -387,9 +387,9 @@
   {% if call_blocked_reason %}
   <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 16px; padding: 28px; text-align: center;">
     <i class="fa-solid fa-ban" style="font-size: 2rem; margin-bottom: 10px;"></i>
-    <h3 style="margin: 0 0 8px; font-weight: 800;">Calling Unavailable</h3>
+    <h3 style="margin: 0 0 8px; font-weight: 800;">Conference Call Unavailable</h3>
     <p style="margin: 0 0 16px;">{{ call_blocked_reason }}</p>
-    <a href="{% url 'live_sessions' %}" class="btn-primary">Back to Live Sessions</a>
+    <a href="{% url 'live_sessions' %}" class="btn-primary">Back to Conference Call</a>
   </div>
   {% else %}
   <div class="room-layout">
