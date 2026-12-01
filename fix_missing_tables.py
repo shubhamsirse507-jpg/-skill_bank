@@ -21,7 +21,7 @@ def fix_schema():
         from payments.models import Wallet, WalletTransaction, PaymentReceipt
         from calling.models import (
             PlatformCallSettings, RoleCallPermission, UserCallPermission,
-            CallRoom, CallLog, CallAuditLog,
+            CallRoom, CallLog, CallAuditLog, CallParticipant, CallSignal,
         )
 
         with connection.schema_editor() as schema_editor:
@@ -33,7 +33,7 @@ def fix_schema():
                 TeacherMockTest, OTPVerification, Notification,
                 Wallet, WalletTransaction, PaymentReceipt,
                 PlatformCallSettings, RoleCallPermission, UserCallPermission,
-                CallRoom, CallLog, CallAuditLog,
+                CallRoom, CallLog, CallAuditLog, CallParticipant, CallSignal,
             ]
 
             existing_tables = connection.introspection.table_names()

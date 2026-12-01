@@ -5,9 +5,20 @@ const TOKEN_STORAGE_KEY = 'meetcore_jwt';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) || '');
+  const [token, setToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, urlToken);
+      return urlToken;
+    }
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  });
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [loading, setLoading] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get('token') || localStorage.getItem(TOKEN_STORAGE_KEY));
+  });
 
   const persistSession = useCallback((nextToken, nextUser) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);

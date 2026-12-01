@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}Skill Batches — Skill-Verse{% endblock %}
@@ -95,14 +95,20 @@
                                 <a href="{% url 'my_receipts' %}" style="background: #f0fdfa; color: #0e7d73; border: 1px solid #6ddfd5; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
                                     <i class="fa-solid fa-receipt"></i> Receipt
                                 </a>
-                                <a href="{% url 'live_room' room_id=batch.id %}" class="btn-primary" style="background: #10b981 !important; padding: 7px 12px; font-size: 0.8rem;">
+                                {% with bid=batch.id|stringformat:'s' %}
+                                <a href="{% url 'live_room' room_id='batch-'|add:bid %}?kind=batch" class="btn-primary" style="background: #10b981 !important; padding: 7px 12px; font-size: 0.8rem;">
                                     <i class="fa-solid fa-video"></i> Live Class
                                 </a>
+                                {% endwith %}
                             {% elif batch.enrolled_count >= batch.max_seats %}
                                 <button class="btn-ghost" disabled style="opacity: 0.6; cursor: not-allowed;">Batch Full</button>
                             {% else %}
                                 {% if user.is_authenticated and batch.instructor == user %}
-                                    <span style="font-size:0.75rem; color:#6b7280; font-style:italic;">Your Batch</span>
+                                    {% with bid=batch.id|stringformat:'s' %}
+                                    <a href="{% url 'live_room' room_id='batch-'|add:bid %}?kind=batch" class="btn-primary" style="background: #10b981 !important; padding: 7px 12px; font-size: 0.8rem;">
+                                        <i class="fa-solid fa-video"></i> Start Class
+                                    </a>
+                                    {% endwith %}
                                 {% else %}
                                     <a href="{% url 'join_batch' batch_id=batch.id %}" class="btn-primary">
                                         <i class="fa-solid fa-user-plus"></i> Join Batch

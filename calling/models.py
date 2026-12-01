@@ -294,3 +294,72 @@ class CallAuditLog(models.Model):
     def __str__(self):
         actor = self.admin.username if self.admin else 'System'
         return f'[{self.created_at:%Y-%m-%d %H:%M}] {actor}: {self.action}'
+
+
+class CallParticipant(models.Model):
+    """
+    Active WebRTC peer presence in a CallRoom for database-backed signaling.
+    """
+
+    room = models.ForeignKey(
+        CallRoom,
+        on_delete=models.CASCADE,
+        related_name='participants',
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='active_call_participations',
+    )
+    peer_id = models.CharField(max_length=64, db_index=True)
+    display_name = models.CharField(max_length=120)
+    mic_on = models.BooleanField(default=True)
+    cam_on = models.BooleanField(default=True)
+    screen_on = models.BooleanField(default=False)
+    hand_raised = models.BooleanField(default=False)
+    joined_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(auto_now=True, db_index=True)
+
+    class Meta:
+        db_table = 'calling_participants'
+        unique_together = ('room', 'peer_id')
+        ordering = ['joined_at']
+
+    def __str__(self):
+        return f'{self.display_name} ({self.peer_id}) in {self.room.room_code}'
+
+
+class CallSignal(models.Model):
+    """
+    WebRTC signaling and in-call event queue (offer/answer/ice/state/chat/leave).
+    Works across multi-worker Gunicorn processes without Redis.
+    """
+
+    SIGNAL_CHOICES = [
+        ('join', 'Peer Joined'),
+        ('offer', 'SDP Offer'),
+        ('answer', 'SDP Answer'),
+        ('ice', 'ICE Candidate'),
+        ('state', 'Media State'),
+        ('chat', 'In-Call Chat'),
+        ('leave', 'Peer Left'),
+    ]
+
+    room = models.ForeignKey(
+        CallRoom,
+        on_delete=models.CASCADE,
+        related_name='signals',
+    )
+    from_peer = models.CharField(max_length=64, db_index=True)
+    to_peer = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    signal_type = models.CharField(max_length=16, choices=SIGNAL_CHOICES)
+    payload = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = 'calling_signals'
+        ordering = ['id']
+
+    def __str__(self):
+        target = self.to_peer or '*'
+        return f'{self.room.room_code}: {self.from_peer} -> {target} ({self.signal_type})'

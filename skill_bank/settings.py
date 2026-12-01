@@ -336,7 +336,9 @@ LOGGING = {
 # ---------------------------------------------------------------------------
 # Self-Hosted WebRTC Calling Integration (Node + Socket.IO + mediasoup)
 # ---------------------------------------------------------------------------
-WEBRTC_SERVER_URL = os.environ.get('WEBRTC_SERVER_URL', 'http://localhost:4000').rstrip('/')
+WEBRTC_SERVER_URL = os.environ.get('WEBRTC_SERVER_URL', '').rstrip('/')
+WEBRTC_MEET_URL = os.environ.get('WEBRTC_MEET_URL', '').rstrip('/')
+WEBRTC_JWT_SECRET = os.environ.get('WEBRTC_JWT_SECRET', SECRET_KEY[:32])
 INTERNAL_CALLING_SECRET = os.environ.get(
     'INTERNAL_CALLING_SECRET',
     'skillverse-internal-bridge-secret-dev',

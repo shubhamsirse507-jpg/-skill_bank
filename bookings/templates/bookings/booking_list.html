@@ -237,9 +237,11 @@
                         <i class="fa-solid fa-video"></i> Join Call
                     </a>
                     {% else %}
-                    <a href="{% url 'live_room' room_id=booking.id %}" class="join-btn">
+                    {% with bkid=booking.id|stringformat:'s' %}
+                    <a href="{% url 'live_room' room_id='booking-'|add:bkid %}" class="join-btn">
                         <i class="fa-solid fa-video"></i> Join In-App Call
                     </a>
+                    {% endwith %}
                     {% endif %}
                 </div>
 

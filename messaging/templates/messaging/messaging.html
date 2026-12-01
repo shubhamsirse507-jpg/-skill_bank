@@ -1,4 +1,4 @@
-﻿{% extends 'user_dashboard/base.html' %}
+{% extends 'user_dashboard/base.html' %}
 {% load static %}
 
 {% block title %}Messaging & Exchanges — Skill-Verse{% endblock %}
@@ -243,6 +243,11 @@
                         </a>
                     {% endif %}
                 {% elif active_exchange.status == 'accepted' %}
+                    {% with exid=active_exchange.id|stringformat:'s' %}
+                    <a href="{% url 'live_room' room_id='exchange-'|add:exid %}" class="btn-primary" style="font-size: 12px; padding: 6px 12px; background: #0d9488;">
+                        <i class="fa-solid fa-video"></i> Video Call
+                    </a>
+                    {% endwith %}
                     <a href="{% url 'create_booking' active_exchange.id %}" class="btn-primary" style="font-size: 12px; padding: 6px 12px;">
                         <i class="fa-solid fa-calendar-plus"></i> Schedule Session
                     </a>

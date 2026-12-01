@@ -5,166 +5,1116 @@
 
 {% block extra_css %}
 <style>
+.live-room-wrap {
+  max-width: 1320px;
+  margin: 18px auto 32px;
+  padding: 0 18px;
+}
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 14px 22px;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.live-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
 .timer-badge {
-  background: #fef2f2; border: 1.5px solid #fecaca; color: #dc2626;
-  font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 800;
-  padding: 6px 16px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px;
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  color: #dc2626;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.timer-badge.elapsed {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0d9488;
 }
 .timer-badge.warning {
-  animation: timerBlink 1s infinite; background: #dc2626; color: #ffffff; border-color: #991b1b;
+  animation: timerBlink 1s infinite;
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
 }
-@keyframes timerBlink { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+@keyframes timerBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 .fee-badge {
-  background: #f0fdfa; border: 1px solid #99f6e4; color: #0d9488;
-  font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0d9488;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 99px;
+}
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.status-pill.connected {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.status-pill.warn {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  min-height: 610px;
+}
+@media (max-width: 960px) {
+  .room-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-card {
+  background: #0f172a;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+}
+.video-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  padding: 14px;
+  align-content: center;
+}
+.video-tile {
+  position: relative;
+  background: #1e293b;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 2px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-tile.mirrored video {
+  transform: scaleX(-1);
+}
+.tile-avatar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #1e293b, #0f172a);
+  color: #e2e8f0;
+  gap: 10px;
+}
+.tile-avatar-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d9488, #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+.tile-footer {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.tile-name {
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  backdrop-filter: blur(6px);
+}
+.tile-icons {
+  display: flex;
+  gap: 6px;
+}
+.tile-icon-badge {
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+.tile-icon-badge.muted {
+  background: rgba(220, 38, 38, 0.9);
+}
+.tile-hand-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #f59e0b;
+  color: #111827;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.controls-dock {
+  background: rgba(15, 23, 42, 0.95);
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ctrl-btn {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #1e293b;
+  color: #f8fafc;
+  border-radius: 99px;
+  padding: 9px 15px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+}
+.ctrl-btn:hover:not(:disabled) {
+  background: #334155;
+}
+.ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ctrl-btn.off {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+.ctrl-btn.active {
+  background: #0d9488;
+  border-color: #14b8a6;
+  color: #ffffff;
+}
+.ctrl-btn.leave {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+.ctrl-btn.leave:hover {
+  background: #b91c1c;
+}
+
+.sidebar-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  height: 610px;
+}
+.side-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+.side-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 11px 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.side-tab-btn.active {
+  color: #0d9488;
+  border-bottom-color: #0d9488;
+  background: #ffffff;
+}
+.side-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px;
+}
+.side-panel.active {
+  display: flex;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+.chat-msg {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+}
+.chat-msg.mine {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+.chat-msg-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f766e;
+  margin-bottom: 2px;
+}
+.chat-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+.chat-input {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+}
+.participant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 1240px; margin: 24px auto; padding: 0 20px;">
-
-    <!-- Room Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 18px 26px; border-radius: 18px; border: 1px solid #e5e7eb; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); flex-wrap: wrap; gap: 14px;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 12px; height: 12px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite;"></div>
-            <div>
-                <h2 style="font-size: 1.25rem; font-weight: 800; color: #111827; margin: 0; font-family:'Outfit',sans-serif;">
-                    Skill-Verse Live Session Room
-                </h2>
-                <div style="display:flex; gap:8px; align-items:center; margin-top:3px; flex-wrap:wrap;">
-                    <span style="font-size: 0.8rem; color: #6b7280;">Room: <strong>{{ room_name }}</strong></span>
-                    <span class="fee-badge">💰 Fee: ₹50.00 (₹45 Teacher / ₹5 Platform)</span>
-                </div>
-            </div>
+<div class="live-room-wrap">
+  <!-- Room Header -->
+  <div class="room-header">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="live-dot"></div>
+      <div>
+        <h2 style="font-size: 1.18rem; font-weight: 800; color: #111827; margin: 0; font-family: 'Outfit', sans-serif;">
+          Skill-Verse Live Video Room
+        </h2>
+        <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+          <span style="font-size: 0.8rem; color: #6b7280;">Room: <strong>{{ room_name }}</strong></span>
+          <span class="status-pill" id="connectionPill">Connecting...</span>
+          {% if is_doubt_session %}
+          <span class="fee-badge">Fee: ₹50.00 (₹45 Teacher / ₹5 Platform)</span>
+          {% endif %}
         </div>
-
-        <!-- 15-Minute Live Countdown Timer -->
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <div class="timer-badge" id="timerBadge">
-                <i class="fa-solid fa-stopwatch"></i>
-                <span id="countdownTimer">15:00</span>
-            </div>
-
-            <a href="{% url 'live_sessions' %}" class="btn-ghost" style="padding: 9px 18px; font-size: 0.85rem; font-weight: 700; border-radius: 10px;">
-                <i class="fa-solid fa-arrow-left"></i> Exit Call
-            </a>
-        </div>
+      </div>
     </div>
 
-    <!-- Video Container & Sidebar -->
-    <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 20px; height: 600px;">
-        
-        <!-- Built-In Self-Hosted WebRTC Video Container -->
-        <div style="background: #0f172a; border-radius: 18px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0,0,0,0.15);">
-            <div id="meet" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; text-align: center; padding: 32px;">
-                <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(14,125,115,0.2); border: 2px solid #0e7d73; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
-                    <i class="fa-solid fa-video" style="font-size: 1.8rem; color: #14b8a6;"></i>
-                </div>
-                <h3 style="font-family:'Outfit',sans-serif; font-weight: 800; margin: 0 0 8px;">Skill-Verse In-App Video Room</h3>
-                <p style="color: #94a3b8; max-width: 440px; font-size: 0.92rem; margin: 0 0 14px;">
-                    Room <strong>{{ room_name }}</strong> is active inside Skill-Verse. Self-hosted WebRTC media connects here without any external redirect.
-                </p>
-                <span style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #34d399; font-size: 0.78rem; font-weight: 700; padding: 5px 14px; border-radius: 99px;">
-                    Self-Hosted WebRTC Ready (Phase A Shell)
-                </span>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn-ghost" id="btnCopyInvite" style="padding: 8px 14px; font-size: 0.82rem; font-weight: 700; border-radius: 10px;">
+        <i class="fa-solid fa-link"></i> Copy Link
+      </button>
+      <div class="timer-badge {% if not is_doubt_session %}elapsed{% endif %}" id="timerBadge">
+        <i class="fa-solid fa-stopwatch"></i>
+        <span id="countdownTimer">{% if is_doubt_session %}15:00{% else %}00:00{% endif %}</span>
+      </div>
+      <a href="{% url 'live_sessions' %}" id="headerExitLink" class="btn-ghost" style="padding: 8px 14px; font-size: 0.82rem; font-weight: 700; border-radius: 10px;">
+        <i class="fa-solid fa-arrow-left"></i> Exit
+      </a>
+    </div>
+  </div>
+
+  {% if call_blocked_reason %}
+  <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 16px; padding: 28px; text-align: center;">
+    <i class="fa-solid fa-ban" style="font-size: 2rem; margin-bottom: 10px;"></i>
+    <h3 style="margin: 0 0 8px; font-weight: 800;">Calling Unavailable</h3>
+    <p style="margin: 0 0 16px;">{{ call_blocked_reason }}</p>
+    <a href="{% url 'live_sessions' %}" class="btn-primary">Back to Live Sessions</a>
+  </div>
+  {% else %}
+  <div class="room-layout">
+    <!-- Video Stage -->
+    <div class="stage-card">
+      {% if webrtc_meet_url %}
+      <iframe
+        id="sfuMeetFrame"
+        src="{{ webrtc_meet_url }}/room/{{ room_name|urlencode }}?token={{ meet_token|urlencode }}"
+        allow="camera; microphone; display-capture; fullscreen; autoplay"
+        style="width: 100%; height: 100%; min-height: 540px; border: 0; flex: 1;"
+      ></iframe>
+      {% else %}
+      <div class="video-grid" id="videoGrid">
+        <!-- Local Tile -->
+        <div class="video-tile mirrored" id="localTile">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="tile-avatar" id="localAvatar" style="display: none;">
+            <div class="tile-avatar-circle">{{ user_name|slice:":1" }}</div>
+            <div style="font-size: 0.85rem; color: #94a3b8;" id="localMediaNote">Camera Off</div>
+          </div>
+          <div class="tile-hand-badge" id="localHandBadge" style="display: none;">✋ Hand Raised</div>
+          <div class="tile-footer">
+            <span class="tile-name">{{ user_name }} (You)</span>
+            <div class="tile-icons">
+              <span class="tile-icon-badge" id="localMicIcon" title="Microphone"><i class="fa-solid fa-microphone"></i></span>
+              <span class="tile-icon-badge" id="localCamIcon" title="Camera"><i class="fa-solid fa-video"></i></span>
             </div>
-            
-            <!-- Timeout Modal Overlay -->
-            <div id="timeoutOverlay" style="display:none; position:absolute; inset:0; background:rgba(15,23,42,0.92); z-index:999; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:30px;">
-                <span style="font-size: 3.5rem; margin-bottom:12px;">⏰</span>
-                <h2 style="font-family:'Outfit',sans-serif; font-size:1.8rem; font-weight:900; margin:0 0 10px;">15-Minute Session Complete</h2>
-                <p style="color:#cbd5e1; font-size:0.95rem; max-width:450px; margin:0 0 20px;">
-                    Your 15-minute Doubt Call session time limit has ended. Redirecting back to Live Sessions…
-                </p>
-                <a href="{% url 'live_sessions' %}" class="btn-primary" style="padding:10px 24px;">Return to Live Sessions</a>
-            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Session Notes & Wallet Info -->
-        <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e5e7eb; display: flex; flex-direction: column; padding: 22px; justify-content: space-between; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
-            <div>
-                <h3 style="font-size: 1rem; font-weight: 800; color: #1f2937; margin-bottom: 16px; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px; font-family:'Outfit',sans-serif;">
-                    <i class="fa-solid fa-circle-info" style="color: var(--teal-primary);"></i> Session Details
-                </h3>
-                
-                <div style="font-size: 0.85rem; color: #4b5563; line-height: 1.6;">
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
-                        <p style="margin:0 0 4px; font-weight:700; color:#1e293b;">⚡ Doubt Call Rules:</p>
-                        <ul style="padding-left: 16px; margin: 0; font-size:0.8rem; color:#64748b;">
-                            <li>Duration: <strong>15 Minutes max</strong></li>
-                            <li>Session Fee: <strong>₹50.00</strong></li>
-                            <li>Teacher Earning: <strong>₹45.00 (90%)</strong></li>
-                            <li>Platform Commission: <strong>₹5.00 (10%)</strong></li>
-                        </ul>
-                    </div>
-                    
-                    {% if doubt %}
-                    <div style="border-top:1px solid #f1f5f9; padding-top:10px; margin-top:10px;">
-                        <p style="margin:0 0 4px;"><strong>Subject:</strong> {{ doubt.subject }}</p>
-                        <p style="margin:0 0 4px;"><strong>Learner:</strong> @{{ doubt.learner.username }}</p>
-                        {% if doubt.mentor %}<p style="margin:0;"><strong>Teacher:</strong> @{{ doubt.mentor.username }}</p>{% endif %}
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
+      <!-- Controls Dock -->
+      <div class="controls-dock">
+        <button type="button" class="ctrl-btn" id="btnMic"><i class="fa-solid fa-microphone"></i> <span>Mic On</span></button>
+        <button type="button" class="ctrl-btn" id="btnCam"><i class="fa-solid fa-video"></i> <span>Cam On</span></button>
+        <button type="button" class="ctrl-btn" id="btnScreen"><i class="fa-solid fa-desktop"></i> <span>Share Screen</span></button>
+        <button type="button" class="ctrl-btn" id="btnHand"><i class="fa-solid fa-hand"></i> <span>Raise Hand</span></button>
+        <button type="button" class="ctrl-btn leave" id="btnLeave"><i class="fa-solid fa-phone-slash"></i> <span>Leave</span></button>
+      </div>
+      {% endif %}
 
-            <div>
-                <a href="{% url 'wallet' %}" class="btn-primary" style="width: 100%; justify-content: center; font-size: 0.9rem; border-radius:10px;">
-                    <i class="fa-solid fa-wallet"></i> View Wallet & Receipts
-                </a>
-            </div>
-        </div>
-
+      <!-- 15-Minute Doubt Timeout Modal Overlay -->
+      <div id="timeoutOverlay" style="display:none; position:absolute; inset:0; background:rgba(15,23,42,0.92); z-index:999; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:30px;">
+        <span style="font-size: 3.5rem; margin-bottom:12px;">⏰</span>
+        <h2 style="font-family:'Outfit',sans-serif; font-size:1.8rem; font-weight:900; margin:0 0 10px;">15-Minute Session Complete</h2>
+        <p style="color:#cbd5e1; font-size:0.95rem; max-width:450px; margin:0 0 20px;">
+          Your 15-minute Doubt Call session time limit has ended. Redirecting back to Live Sessions…
+        </p>
+        <a href="{% url 'live_sessions' %}" class="btn-primary" style="padding:10px 24px;">Return to Live Sessions</a>
+      </div>
     </div>
 
+    <!-- Right Sidebar: Chat / People / Info -->
+    <div class="sidebar-card">
+      <div class="side-tabs">
+        <button type="button" class="side-tab-btn active" data-tab="chat">
+          <i class="fa-solid fa-comments"></i> Chat
+        </button>
+        <button type="button" class="side-tab-btn" data-tab="people">
+          <i class="fa-solid fa-users"></i> People (<span id="peopleCount">1</span>)
+        </button>
+        <button type="button" class="side-tab-btn" data-tab="info">
+          <i class="fa-solid fa-circle-info"></i> Info
+        </button>
+      </div>
+
+      <!-- Chat Panel -->
+      <div class="side-panel active" id="tab-chat">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg">
+            <div class="chat-msg-meta">Skill-Verse</div>
+            <div>Welcome to <strong>{{ room_name }}</strong>. Share your invite link so your partner can join!</div>
+          </div>
+        </div>
+        {% if call_permissions.allow_in_call_chat %}
+        <form class="chat-form" id="chatForm">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Send a message..." maxlength="500" autocomplete="off">
+          <button type="submit" class="btn-primary" style="padding: 8px 14px; border-radius: 10px; font-size: 0.82rem;">Send</button>
+        </form>
+        {% else %}
+        <div style="margin-top: 10px; font-size: 0.8rem; color: #9ca3af; text-align: center;">
+          In-call chat is disabled by administrator settings.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- People Panel -->
+      <div class="side-panel" id="tab-people" style="overflow-y: auto;">
+        <div id="participantsList"></div>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="side-panel" id="tab-info" style="justify-content: space-between; overflow-y: auto;">
+        <div style="font-size: 0.85rem; color: #4b5563; line-height: 1.6;">
+          {% if is_doubt_session %}
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
+            <p style="margin:0 0 4px; font-weight:700; color:#1e293b;">Doubt Call Rules:</p>
+            <ul style="padding-left: 16px; margin: 0; font-size:0.8rem; color:#64748b;">
+              <li>Duration: <strong>15 Minutes max</strong></li>
+              <li>Session Fee: <strong>₹50.00</strong></li>
+              <li>Teacher Earning: <strong>₹45.00 (90%)</strong></li>
+              <li>Platform Commission: <strong>₹5.00 (10%)</strong></li>
+            </ul>
+          </div>
+          {% endif %}
+
+          {% if doubt %}
+          <div style="border-top:1px solid #f1f5f9; padding-top:10px; margin-bottom:12px;">
+            <p style="margin:0 0 4px;"><strong>Subject:</strong> {{ doubt.subject }}</p>
+            <p style="margin:0 0 4px;"><strong>Learner:</strong> @{{ doubt.learner.username }}</p>
+            {% if doubt.mentor %}<p style="margin:0;"><strong>Teacher:</strong> @{{ doubt.mentor.username }}</p>{% endif %}
+          </div>
+          {% else %}
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
+            <p style="margin:0 0 6px; font-weight:700; color:#1e293b;">Session Info</p>
+            <p style="margin:0 0 4px;"><strong>Room Code:</strong> {{ room_name }}</p>
+            <p style="margin:0;"><strong>Max Participants:</strong> {{ call_permissions.max_participants|default:10 }}</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <a href="{% url 'wallet' %}" class="btn-primary" style="width: 100%; justify-content: center; font-size: 0.88rem; border-radius:10px;">
+          <i class="fa-solid fa-wallet"></i> View Wallet & Receipts
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </div>
 
-<!-- In-App Session Countdown Timer (Self-Hosted WebRTC mounts in Phase C) -->
 <script>
-    let secondsLeft = {{ remaining_seconds|default:900 }};
+(function () {
+  const isDoubtSession = {{ is_doubt_session|yesno:"true,false" }};
+  let secondsLeft = {{ remaining_seconds|default:900 }};
+  let elapsedSeconds = 0;
 
-    function formatTime(secs) {
-        const m = Math.floor(secs / 60);
-        const s = secs % 60;
-        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    }
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
 
-    function updateTimerDisplay() {
-        const timerEl = document.getElementById('countdownTimer');
-        const badgeEl = document.getElementById('timerBadge');
-        if (timerEl) {
-            timerEl.textContent = formatTime(secondsLeft);
+  function startSessionTimer() {
+    const timerEl = document.getElementById('countdownTimer');
+    const badgeEl = document.getElementById('timerBadge');
+    if (!timerEl) return;
+
+    if (isDoubtSession) {
+      timerEl.textContent = formatTime(secondsLeft);
+      const iv = setInterval(() => {
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        timerEl.textContent = formatTime(secondsLeft);
+        if (secondsLeft <= 120 && badgeEl) badgeEl.classList.add('warning');
+        if (secondsLeft <= 0) {
+          clearInterval(iv);
+          const overlay = document.getElementById('timeoutOverlay');
+          if (overlay) overlay.style.display = 'flex';
+          setTimeout(() => { window.location.href = "{% url 'live_sessions' %}"; }, 3000);
         }
-        if (secondsLeft <= 120 && badgeEl) {
-            badgeEl.classList.add('warning');
-        }
+      }, 1000);
+    } else {
+      setInterval(() => {
+        elapsedSeconds += 1;
+        timerEl.textContent = formatTime(elapsedSeconds);
+      }, 1000);
     }
+  }
 
-    function startTimer() {
-        updateTimerDisplay();
-        const interval = setInterval(() => {
-            secondsLeft--;
-            updateTimerDisplay();
-
-            if (secondsLeft <= 0) {
-                clearInterval(interval);
-                handleTimeout();
-            }
-        }, 1000);
-    }
-
-    function handleTimeout() {
-        const overlay = document.getElementById('timeoutOverlay');
-        if (overlay) overlay.style.display = 'flex';
-        
-        setTimeout(() => {
-            window.location.href = "{% url 'live_sessions' %}";
-        }, 3000);
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-        startTimer();
+  // Sidebar tabs
+  document.querySelectorAll('.side-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.side-tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.side-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById('tab-' + btn.dataset.tab);
+      if (target) target.classList.add('active');
     });
+  });
+
+  // Copy Invite Link
+  const copyBtn = document.getElementById('btnCopyInvite');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { copyBtn.innerHTML = '<i class="fa-solid fa-link"></i> Copy Link'; }, 2000);
+      } catch (_) {
+        window.prompt('Copy this room link:', window.location.href);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', startSessionTimer);
+
+  {% if call_blocked_reason or webrtc_meet_url %}
+  return;
+  {% endif %}
+
+  // ── Built-in Self-Hosted WebRTC Mesh Room ──────────────────────────────────
+  const ROOM_CODE = "{{ room_name|escapejs }}";
+  const DISPLAY_NAME = "{{ user_name|escapejs }}";
+  const PERMS = {{ call_permissions_json|safe }};
+  const SIGNAL_URL = "/api/v1/calling/rooms/" + encodeURIComponent(ROOM_CODE) + "/signal/";
+
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+
+  const CSRF_TOKEN = getCookie('csrftoken');
+  let myPeerId = '';
+  let lastSignalId = 0;
+  let iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  let localStream = null;
+  let screenStream = null;
+  let micOn = Boolean(PERMS.allow_audio_calls);
+  let camOn = Boolean(PERMS.allow_video_calls);
+  let screenOn = false;
+  let handRaised = false;
+  let pollTimer = null;
+  let leaving = false;
+
+  const peerConnections = new Map(); // remotePeerId -> RTCPeerConnection
+  const pendingIce = new Map();      // remotePeerId -> RTCIceCandidateInit[]
+  const remotePeersMeta = new Map(); // remotePeerId -> peer metadata
+
+  const pill = document.getElementById('connectionPill');
+  const localVideo = document.getElementById('localVideo');
+  const localTile = document.getElementById('localTile');
+  const localAvatar = document.getElementById('localAvatar');
+  const localMediaNote = document.getElementById('localMediaNote');
+  const localMicIcon = document.getElementById('localMicIcon');
+  const localCamIcon = document.getElementById('localCamIcon');
+  const localHandBadge = document.getElementById('localHandBadge');
+  const btnMic = document.getElementById('btnMic');
+  const btnCam = document.getElementById('btnCam');
+  const btnScreen = document.getElementById('btnScreen');
+  const btnHand = document.getElementById('btnHand');
+  const btnLeave = document.getElementById('btnLeave');
+  const videoGrid = document.getElementById('videoGrid');
+
+  function setStatus(text, cls) {
+    if (!pill) return;
+    pill.textContent = text;
+    pill.className = 'status-pill ' + (cls || '');
+  }
+
+  function updateLocalUI() {
+    const hasLiveVideo = Boolean(
+      (screenOn && screenStream && screenStream.getVideoTracks().length) ||
+      (camOn && localStream && localStream.getVideoTracks().some((t) => t.enabled))
+    );
+    localAvatar.style.display = hasLiveVideo ? 'none' : 'flex';
+    localTile.classList.toggle('mirrored', !screenOn);
+    localHandBadge.style.display = handRaised ? 'block' : 'none';
+
+    if (micOn) {
+      btnMic.classList.remove('off');
+      btnMic.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Mic On</span>';
+      localMicIcon.classList.remove('muted');
+      localMicIcon.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    } else {
+      btnMic.classList.add('off');
+      btnMic.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> <span>Muted</span>';
+      localMicIcon.classList.add('muted');
+      localMicIcon.innerHTML = '<i class="fa-solid fa-microphone-slash"></i>';
+    }
+
+    if (camOn) {
+      btnCam.classList.remove('off');
+      btnCam.innerHTML = '<i class="fa-solid fa-video"></i> <span>Cam On</span>';
+      localCamIcon.classList.remove('muted');
+      localCamIcon.innerHTML = '<i class="fa-solid fa-video"></i>';
+    } else {
+      btnCam.classList.add('off');
+      btnCam.innerHTML = '<i class="fa-solid fa-video-slash"></i> <span>Cam Off</span>';
+      localCamIcon.classList.add('muted');
+      localCamIcon.innerHTML = '<i class="fa-solid fa-video-slash"></i>';
+    }
+
+    btnScreen.classList.toggle('active', screenOn);
+    btnHand.classList.toggle('active', handRaised);
+
+    if (!PERMS.allow_audio_calls) btnMic.disabled = true;
+    if (!PERMS.allow_video_calls) btnCam.disabled = true;
+    if (!PERMS.can_screen_share) btnScreen.disabled = true;
+  }
+
+  async function initLocalMedia() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camOn = false;
+      micOn = false;
+      localMediaNote.textContent = 'Listen-only (camera API unavailable)';
+      updateLocalUI();
+      return;
+    }
+
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: Boolean(PERMS.allow_audio_calls),
+        video: PERMS.allow_video_calls ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false,
+      });
+      localVideo.srcObject = localStream;
+      micOn = localStream.getAudioTracks().length > 0 && Boolean(PERMS.allow_audio_calls);
+      camOn = localStream.getVideoTracks().length > 0 && Boolean(PERMS.allow_video_calls);
+    } catch (err) {
+      // Fallback: try audio-only if camera failed/missing
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: Boolean(PERMS.allow_audio_calls), video: false });
+        localVideo.srcObject = localStream;
+        micOn = localStream.getAudioTracks().length > 0;
+        camOn = false;
+        localMediaNote.textContent = 'Audio-only (no camera)';
+      } catch (_) {
+        localStream = null;
+        micOn = false;
+        camOn = false;
+        localMediaNote.textContent = 'Observer mode (mic/camera blocked)';
+      }
+    }
+    updateLocalUI();
+  }
+
+  async function apiPost(body) {
+    const res = await fetch(SIGNAL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF_TOKEN,
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Signal error (${res.status})`);
+    return data;
+  }
+
+  function sendSignal(type, payload, toPeer = '') {
+    if (!myPeerId || leaving) return Promise.resolve();
+    return apiPost({
+      action: 'signal',
+      peer_id: myPeerId,
+      to_peer: toPeer,
+      type,
+      payload,
+    }).catch((err) => console.warn('[WebRTC signal]', type, err.message));
+  }
+
+  function ensureRemoteTile(peer) {
+    let tile = document.getElementById('tile-' + peer.peer_id);
+    if (!tile) {
+      tile = document.createElement('div');
+      tile.className = 'video-tile';
+      tile.id = 'tile-' + peer.peer_id;
+      const initial = (peer.display_name || '?').slice(0, 1).toUpperCase();
+      tile.innerHTML = `
+        <video autoplay playsinline></video>
+        <div class="tile-avatar">
+          <div class="tile-avatar-circle">${initial}</div>
+          <div style="font-size:0.84rem;color:#94a3b8;">Connecting media...</div>
+        </div>
+        <div class="tile-hand-badge" style="display:none;">✋ Hand Raised</div>
+        <div class="tile-footer">
+          <span class="tile-name"></span>
+          <div class="tile-icons">
+            <span class="tile-icon-badge mic-badge"><i class="fa-solid fa-microphone"></i></span>
+            <span class="tile-icon-badge cam-badge"><i class="fa-solid fa-video"></i></span>
+          </div>
+        </div>
+      `;
+      tile.querySelector('.tile-name').textContent = peer.display_name + (peer.is_host ? ' · Host' : '');
+      videoGrid.appendChild(tile);
+    }
+
+    const avatar = tile.querySelector('.tile-avatar');
+    const vid = tile.querySelector('video');
+    const hasVideoStream = Boolean(vid.srcObject && vid.srcObject.getVideoTracks().some((t) => t.readyState === 'live'));
+    avatar.style.display = (peer.cam_on || peer.screen_on) && hasVideoStream ? 'none' : 'flex';
+    tile.querySelector('.tile-hand-badge').style.display = peer.hand_raised ? 'block' : 'none';
+
+    const micBadge = tile.querySelector('.mic-badge');
+    micBadge.classList.toggle('muted', !peer.mic_on);
+    micBadge.innerHTML = peer.mic_on ? '<i class="fa-solid fa-microphone"></i>' : '<i class="fa-solid fa-microphone-slash"></i>';
+
+    const camBadge = tile.querySelector('.cam-badge');
+    camBadge.classList.toggle('muted', !peer.cam_on);
+    camBadge.innerHTML = peer.cam_on ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash"></i>';
+    return tile;
+  }
+
+  function removeRemotePeer(remotePeerId) {
+    const pc = peerConnections.get(remotePeerId);
+    if (pc) {
+      try { pc.close(); } catch (_) {}
+      peerConnections.delete(remotePeerId);
+    }
+    pendingIce.delete(remotePeerId);
+    remotePeersMeta.delete(remotePeerId);
+    const tile = document.getElementById('tile-' + remotePeerId);
+    if (tile) tile.remove();
+  }
+
+  function getOrCreatePC(remotePeerId) {
+    let pc = peerConnections.get(remotePeerId);
+    if (pc) return pc;
+
+    pc = new RTCPeerConnection({ iceServers });
+    peerConnections.set(remotePeerId, pc);
+
+    const activeVideoTrack = screenOn && screenStream
+      ? screenStream.getVideoTracks()[0]
+      : (localStream ? localStream.getVideoTracks()[0] : null);
+    const activeAudioTrack = localStream ? localStream.getAudioTracks()[0] : null;
+
+    if (activeAudioTrack) pc.addTrack(activeAudioTrack, localStream);
+    else pc.addTransceiver('audio', { direction: 'recvonly' });
+
+    if (activeVideoTrack) pc.addTrack(activeVideoTrack, screenOn && screenStream ? screenStream : localStream);
+    else pc.addTransceiver('video', { direction: 'recvonly' });
+
+    pc.onicecandidate = (ev) => {
+      if (ev.candidate) {
+        sendSignal('ice', { candidate: ev.candidate.toJSON() }, remotePeerId);
+      }
+    };
+
+    pc.ontrack = (ev) => {
+      const meta = remotePeersMeta.get(remotePeerId) || { peer_id: remotePeerId, display_name: 'Participant', mic_on: true, cam_on: true };
+      const tile = ensureRemoteTile(meta);
+      const vid = tile.querySelector('video');
+      const stream = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+      if (vid.srcObject !== stream) {
+        vid.srcObject = stream;
+      }
+      vid.play().catch(() => {});
+      ensureRemoteTile(meta);
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') {
+        setStatus('Live Connected', 'connected');
+      } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        if (peerConnections.size === 0) setStatus('Waiting for others', 'warn');
+      }
+    };
+
+    return pc;
+  }
+
+  async function initiateOfferTo(remotePeerId) {
+    const pc = getOrCreatePC(remotePeerId);
+    if (pc.signalingState !== 'stable') return;
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await sendSignal('offer', { sdp: pc.localDescription }, remotePeerId);
+  }
+
+  async function flushPendingIce(remotePeerId, pc) {
+    const queued = pendingIce.get(remotePeerId) || [];
+    pendingIce.delete(remotePeerId);
+    for (const c of queued) {
+      try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
+    }
+  }
+
+  function renderParticipantsList(peers) {
+    const list = document.getElementById('participantsList');
+    const countEl = document.getElementById('peopleCount');
+    if (countEl) countEl.textContent = String(peers.length || 1);
+    if (!list) return;
+    list.innerHTML = '';
+    peers.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'participant-row';
+      const label = document.createElement('span');
+      label.style.fontWeight = '700';
+      label.textContent = p.display_name + (p.peer_id === myPeerId ? ' (You)' : '') + (p.hand_raised ? ' ✋' : '');
+      const status = document.createElement('span');
+      status.style.fontSize = '0.78rem';
+      status.style.color = '#64748b';
+      status.textContent = `${p.mic_on ? 'Mic On' : 'Muted'} · ${p.cam_on ? 'Cam On' : 'Cam Off'}`;
+      row.appendChild(label);
+      row.appendChild(status);
+      list.appendChild(row);
+    });
+  }
+
+  function appendChatMessage(sender, text, isMine) {
+    const box = document.getElementById('chatMessages');
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = 'chat-msg' + (isMine ? ' mine' : '');
+    const meta = document.createElement('div');
+    meta.className = 'chat-msg-meta';
+    meta.textContent = sender;
+    const body = document.createElement('div');
+    body.textContent = text;
+    div.appendChild(meta);
+    div.appendChild(body);
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function syncPeers(peers) {
+    const activeIds = new Set();
+    peers.forEach((p) => {
+      if (p.peer_id === myPeerId) return;
+      activeIds.add(p.peer_id);
+      remotePeersMeta.set(p.peer_id, p);
+      ensureRemoteTile(p);
+      if (!peerConnections.has(p.peer_id) && myPeerId < p.peer_id) {
+        initiateOfferTo(p.peer_id).catch((e) => console.warn('[WebRTC offer]', e));
+      }
+    });
+
+    for (const existingId of Array.from(peerConnections.keys())) {
+      if (!activeIds.has(existingId)) {
+        removeRemotePeer(existingId);
+      }
+    }
+    for (const metaId of Array.from(remotePeersMeta.keys())) {
+      if (!activeIds.has(metaId)) {
+        removeRemotePeer(metaId);
+      }
+    }
+
+    renderParticipantsList(peers);
+    if (activeIds.size === 0) {
+      setStatus('Ready · Waiting for partner', 'warn');
+    } else if (pill && !pill.classList.contains('connected')) {
+      setStatus(`Connecting (${activeIds.size} in room)`, '');
+    }
+  }
+
+  async function handleSignal(sig) {
+    const from = sig.from_peer;
+    if (!from || from === myPeerId) return;
+
+    if (sig.type === 'offer' && sig.payload?.sdp) {
+      const pc = getOrCreatePC(from);
+      await pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp));
+      await flushPendingIce(from, pc);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await sendSignal('answer', { sdp: pc.localDescription }, from);
+    } else if (sig.type === 'answer' && sig.payload?.sdp) {
+      const pc = peerConnections.get(from);
+      if (pc && pc.signalingState !== 'stable') {
+        await pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp));
+        await flushPendingIce(from, pc);
+      }
+    } else if (sig.type === 'ice' && sig.payload?.candidate) {
+      const pc = peerConnections.get(from);
+      if (pc && pc.remoteDescription) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(sig.payload.candidate)); } catch (_) {}
+      } else {
+        const list = pendingIce.get(from) || [];
+        list.push(sig.payload.candidate);
+        pendingIce.set(from, list);
+      }
+    } else if (sig.type === 'chat' && sig.payload?.text) {
+      appendChatMessage(sig.payload.sender || 'Participant', sig.payload.text, false);
+    } else if (sig.type === 'leave') {
+      removeRemotePeer(from);
+    }
+  }
+
+  async function pollOnce() {
+    if (!myPeerId || leaving) return;
+    try {
+      const res = await fetch(`${SIGNAL_URL}?peer_id=${encodeURIComponent(myPeerId)}&after_id=${lastSignalId}`, {
+        credentials: 'same-origin',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (typeof data.last_signal_id === 'number') {
+        lastSignalId = Math.max(lastSignalId, data.last_signal_id);
+      }
+      if (Array.isArray(data.peers)) syncPeers(data.peers);
+      if (Array.isArray(data.signals)) {
+        for (const sig of data.signals) {
+          await handleSignal(sig);
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function replaceVideoTrack(newTrack) {
+    for (const pc of peerConnections.values()) {
+      const transceiver = pc.getTransceivers().find(
+        (t) => t.sender?.track?.kind === 'video' || t.receiver?.track?.kind === 'video'
+      );
+      if (transceiver && transceiver.sender && newTrack) {
+        if (transceiver.direction === 'recvonly') {
+          transceiver.direction = 'sendrecv';
+        }
+        await transceiver.sender.replaceTrack(newTrack);
+      }
+    }
+  }
+
+  btnMic.addEventListener('click', () => {
+    if (!PERMS.allow_audio_calls) return;
+    micOn = !micOn;
+    if (localStream) localStream.getAudioTracks().forEach((t) => { t.enabled = micOn; });
+    updateLocalUI();
+    sendSignal('state', { mic_on: micOn, cam_on: camOn, screen_on: screenOn, hand_raised: handRaised });
+  });
+
+  btnCam.addEventListener('click', () => {
+    if (!PERMS.allow_video_calls) return;
+    camOn = !camOn;
+    if (localStream) localStream.getVideoTracks().forEach((t) => { t.enabled = camOn; });
+    updateLocalUI();
+    sendSignal('state', { mic_on: micOn, cam_on: camOn, screen_on: screenOn, hand_raised: handRaised });
+  });
+
+  btnScreen.addEventListener('click', async () => {
+    if (!PERMS.can_screen_share) return;
+    if (!screenOn) {
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        const screenTrack = screenStream.getVideoTracks()[0];
+        screenOn = true;
+        localVideo.srcObject = screenStream;
+        await replaceVideoTrack(screenTrack);
+        screenTrack.onended = () => { if (screenOn) btnScreen.click(); };
+      } catch (_) {}
+    } else {
+      screenOn = false;
+      if (screenStream) {
+        screenStream.getTracks().forEach((t) => t.stop());
+        screenStream = null;
+      }
+      localVideo.srcObject = localStream;
+      const camTrack = localStream ? localStream.getVideoTracks()[0] : null;
+      if (camTrack) await replaceVideoTrack(camTrack);
+    }
+    updateLocalUI();
+    sendSignal('state', { mic_on: micOn, cam_on: camOn, screen_on: screenOn, hand_raised: handRaised });
+  });
+
+  btnHand.addEventListener('click', () => {
+    handRaised = !handRaised;
+    updateLocalUI();
+    sendSignal('state', { mic_on: micOn, cam_on: camOn, screen_on: screenOn, hand_raised: handRaised });
+  });
+
+  async function leaveCall(redirect = true) {
+    if (leaving) return;
+    leaving = true;
+    if (pollTimer) clearInterval(pollTimer);
+    for (const pc of peerConnections.values()) {
+      try { pc.close(); } catch (_) {}
+    }
+    peerConnections.clear();
+    if (localStream) localStream.getTracks().forEach((t) => t.stop());
+    if (screenStream) screenStream.getTracks().forEach((t) => t.stop());
+
+    if (myPeerId) {
+      try {
+        await fetch(SIGNAL_URL, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+          credentials: 'same-origin',
+          body: JSON.stringify({ action: 'leave', peer_id: myPeerId }),
+        });
+      } catch (_) {}
+    }
+    if (redirect) {
+      window.location.href = "{% url 'live_sessions' %}";
+    }
+  }
+
+  btnLeave.addEventListener('click', () => leaveCall(true));
+  const exitLink = document.getElementById('headerExitLink');
+  if (exitLink) {
+    exitLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      leaveCall(true);
+    });
+  }
+  window.addEventListener('pagehide', () => leaveCall(false));
+
+  const chatForm = document.getElementById('chatForm');
+  if (chatForm) {
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+      appendChatMessage(DISPLAY_NAME + ' (You)', text, true);
+      await sendSignal('chat', { text });
+    });
+  }
+
+  async function startCall() {
+    await initLocalMedia();
+    try {
+      const joined = await apiPost({
+        action: 'join',
+        display_name: DISPLAY_NAME,
+        mic_on: micOn,
+        cam_on: camOn,
+      });
+      myPeerId = joined.peer_id;
+      lastSignalId = joined.last_signal_id || 0;
+      if (Array.isArray(joined.ice_servers) && joined.ice_servers.length) {
+        iceServers = joined.ice_servers;
+      }
+      if (Array.isArray(joined.peers)) {
+        syncPeers(joined.peers);
+      }
+      pollTimer = setInterval(pollOnce, 1200);
+    } catch (err) {
+      setStatus(err.message || 'Unable to join room', 'warn');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', startCall);
+})();
 </script>
 {% endblock %}

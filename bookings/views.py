@@ -527,41 +527,49 @@ def create_doubt(request):
 
 @login_required
 def live_room(request, room_id=None):
-    """In-app live video room with camera, mic, screen share, 15-minute timer & payout."""
+    """In-app live video room with camera, mic, screen share, 15-minute doubt timer & payout."""
     from django.utils import timezone
     from payments.models import Wallet, WalletTransaction, PaymentReceipt
     from django.conf import settings
-    import time
+    from calling.services import get_effective_call_permissions
+    from rest_framework_simplejwt.tokens import AccessToken
+    import json
 
-    room_name = f"Skill-VerseRoom-{room_id or 'General'}"
+    raw_room = (room_id or 'General').strip()
+    room_name = raw_room if raw_room.startswith('Skill-Verse') else f"Skill-VerseRoom-{raw_room}"
     doubt = None
-    remaining_seconds = 900 # 15 minutes default
+    remaining_seconds = 900  # 15 minutes default for doubt calls
     is_doubt_session = False
 
-    # ── Generate signed JWT so the user logs into webrtc-meet automatically ──
+    perms = get_effective_call_permissions(request.user)
+    call_blocked_reason = ''
+    if not perms['can_call']:
+        call_blocked_reason = perms.get('block_reason') or (
+            'Video calling is currently disabled by platform administrators.'
+            if not perms['calling_enabled']
+            else 'Your account does not currently have calling permissions.'
+        )
+
+    # Generate Django SimpleJWT AccessToken compatible with both /api/v1/calling/ and webrtc-meet
     meet_token = ''
     try:
-        import jwt as pyjwt
-        payload = {
-            'sub': str(request.user.id),
-            'username': request.user.username,
-            'room': room_name,
-            'iat': int(time.time()),
-            'exp': int(time.time()) + 3600,  # 1-hour token
-        }
-        secret = getattr(settings, 'WEBRTC_JWT_SECRET', settings.SECRET_KEY[:32])
-        meet_token = pyjwt.encode(payload, secret, algorithm='HS256')
-        if isinstance(meet_token, bytes):
-            meet_token = meet_token.decode('utf-8')
+        token = AccessToken.for_user(request.user)
+        token['username'] = request.user.username
+        token['name'] = request.user.get_full_name() or request.user.username
+        token['email'] = request.user.email
+        token['role'] = perms['role']
+        token['is_staff'] = bool(request.user.is_staff)
+        token['is_superuser'] = bool(request.user.is_superuser)
+        meet_token = str(token)
     except Exception:
-        meet_token = ''  # Non-fatal: iframe will open without auto-login
+        meet_token = ''
 
-    webrtc_meet_url = getattr(settings, 'WEBRTC_MEET_URL', 'http://localhost:5173')
+    webrtc_meet_url = getattr(settings, 'WEBRTC_MEET_URL', '').rstrip('/')
 
-    # Check if room_id is associated with a DoubtCall ID
-    if room_id:
+    # Only treat purely numeric room_id as a DoubtCall ID (batch-X / booking-X / exchange-X won't collide)
+    if room_id and str(room_id).isdigit() and request.GET.get('kind') != 'batch':
         try:
-            doubt = DoubtCall.objects.select_related('learner', 'mentor').get(pk=room_id)
+            doubt = DoubtCall.objects.select_related('learner', 'mentor').get(pk=int(room_id))
             is_doubt_session = True
 
             # If current user is not the learner and mentor is not assigned, assign mentor!
@@ -622,12 +630,16 @@ def live_room(request, room_id=None):
 
     return render(request, 'bookings/live_room.html', {
         'room_name': room_name,
-        'user_name': request.user.username,
+        'user_name': request.user.get_full_name() or request.user.username,
+        'user_username': request.user.username,
         'doubt': doubt,
         'remaining_seconds': remaining_seconds,
         'is_doubt_session': is_doubt_session,
         'meet_token': meet_token,
         'webrtc_meet_url': webrtc_meet_url,
+        'call_permissions_json': json.dumps(perms),
+        'call_permissions': perms,
+        'call_blocked_reason': call_blocked_reason,
     })
 
 

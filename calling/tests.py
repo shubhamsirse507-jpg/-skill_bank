@@ -181,3 +181,68 @@ class PhaseACallingTests(TestCase):
         self.assertEqual(settings_res.status_code, 200)
         self.assertEqual(settings_res.json()['settings']['max_participants'], 10)
 
+    def test_webrtc_room_signaling_and_live_room_view(self):
+        alice_client = APIClient()
+        bob_client = APIClient()
+        alice_client.force_authenticate(user=self.alice)
+        bob_client.force_authenticate(user=self.bob)
+
+        room_code = 'Skill-VerseRoom-test-room'
+        url = f'/api/v1/calling/rooms/{room_code}/signal/'
+
+        # Alice joins
+        join_a = alice_client.post(url, {'action': 'join', 'display_name': 'Alice'}, format='json')
+        self.assertEqual(join_a.status_code, 200)
+        peer_a = join_a.json()['peer_id']
+        after_a = join_a.json()['last_signal_id']
+
+        # Bob joins
+        join_b = bob_client.post(url, {'action': 'join', 'display_name': 'Bob'}, format='json')
+        self.assertEqual(join_b.status_code, 200)
+        peer_b = join_b.json()['peer_id']
+        self.assertEqual(len(join_b.json()['peers']), 2)
+
+        # Alice sends offer to Bob + chat message
+        offer_res = alice_client.post(
+            url,
+            {
+                'action': 'signal',
+                'peer_id': peer_a,
+                'to_peer': peer_b,
+                'type': 'offer',
+                'payload': {'sdp': {'type': 'offer', 'sdp': 'v=0'}},
+            },
+            format='json',
+        )
+        self.assertEqual(offer_res.status_code, 200)
+
+        chat_res = alice_client.post(
+            url,
+            {'action': 'signal', 'peer_id': peer_a, 'type': 'chat', 'payload': {'text': 'Hello Bob!'}},
+            format='json',
+        )
+        self.assertEqual(chat_res.status_code, 200)
+
+        # Bob polls and receives Alice's offer and chat
+        poll_b = bob_client.get(f'{url}?peer_id={peer_b}&after_id={after_a}')
+        self.assertEqual(poll_b.status_code, 200)
+        sig_types = [s['type'] for s in poll_b.json()['signals']]
+        self.assertIn('offer', sig_types)
+        self.assertIn('chat', sig_types)
+
+        # Blocked user cannot join
+        UserCallPermission.objects.create(user=self.bob, is_blocked_from_calling=True, block_reason='Suspended')
+        blocked_join = bob_client.post(url, {'action': 'join'}, format='json')
+        self.assertEqual(blocked_join.status_code, 403)
+
+        # Alice leaves and active CallLog finalizes
+        leave_a = alice_client.post(url, {'action': 'leave', 'peer_id': peer_a}, format='json')
+        self.assertEqual(leave_a.status_code, 200)
+
+        # live_room view renders built-in WebRTC stage with SimpleJWT token
+        self.client.force_login(self.alice)
+        page = self.client.get('/bookings/room/batch-99/?kind=batch')
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Skill-Verse Live Video Room')
+        self.assertContains(page, '/api/v1/calling/rooms/')
+
