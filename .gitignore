@@ -1,0 +1,30 @@
+# Isolated AI Model Lab — never track secrets, datasets, or model binaries
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Model weights & artifacts
+checkpoints/
+artifacts/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.gguf
+*.pkl
+*.joblib
+
+# Datasets & logs
+data/raw/
+data/processed/
+logs/
+*.log
