@@ -66,3 +66,12 @@ def test_predict_enforces_api_key_and_bounds(tmp_path: Path) -> None:
     )
     assert ok.status_code == 200
     assert ok.json()["status"] == "sandbox_ready"
+
+    coach_ok = client.post(
+        "/v1/coach",
+        headers={"X-API-Key": "test-secret-key"},
+        json={"task": "assess_level", "skill": "Python", "input": "I know loops", "max_tokens": 64},
+    )
+    assert coach_ok.status_code == 200
+    assert coach_ok.json()["status"] == "sandbox_ready"
+    assert coach_ok.json()["task"] == "assess_level"

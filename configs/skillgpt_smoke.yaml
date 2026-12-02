@@ -1,0 +1,84 @@
+project:
+  name: skillgpt-smoke
+  version: "0.1.0"
+  seed: 42
+
+tasks:
+  allowed:
+    - assess_level
+    - create_roadmap
+    - teach_concept
+    - give_feedback
+  tokens:
+    pad: "<|pad|>"
+    bos: "<|bos|>"
+    eos: "<|eos|>"
+    task: "<|task|>"
+    skill: "<|skill|>"
+    input: "<|input|>"
+    output: "<|output|>"
+    end: "<|end|>"
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  sources_doc: "data/SOURCES.md"
+  train_ratio: 0.80
+  val_ratio: 0.10
+  test_ratio: 0.10
+  min_chars: 32
+  max_chars: 4000
+  pii_action: "reject"
+  overlap_ngram_size: 5
+
+tokenizer:
+  vocab_size: 1024
+  min_frequency: 1
+  shard_size_tokens: 100000
+  artifact_dir: "checkpoints/tokenizer"
+
+model:
+  vocab_size: 1024
+  context_length: 64
+  d_model: 128
+  n_layers: 2
+  n_heads: 4
+  d_ff: 512
+  dropout: 0.1
+  bias: false
+  tie_weights: true
+
+training:
+  device: "cuda"
+  precision: "fp16"
+  use_grad_scaler: true
+  batch_size: 4
+  grad_accum_steps: 1
+  learning_rate: 0.0005
+  min_learning_rate: 0.00005
+  weight_decay: 0.05
+  warmup_steps: 5
+  max_steps: 30
+  eval_interval: 10
+  eval_batches: 2
+  save_interval: 10
+  log_interval: 5
+  grad_clip: 1.0
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_eps: 0.00000001
+  keep_checkpoints: 2
+  checkpoint_dir: "checkpoints/skillgpt"
+  resume_from_latest: true
+
+evaluation:
+  eval_batches: 2
+  gen_max_new_tokens: 32
+  gen_temperature: 0.7
+  gen_top_k: 40
+  sample_skill: "Python"
+  sample_prompts:
+    assess_level: "I know loops, lists, and functions, and I want to build backend APIs."
+    create_roadmap: "I have 4 weeks and 1 hour per day to learn REST APIs."
+    teach_concept: "Explain what a Python decorator does in simple words."
+    give_feedback: "for i in range(len(items)): print(items[i])"
