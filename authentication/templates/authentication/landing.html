@@ -1763,10 +1763,8 @@
 
     <ul class="nav-links">
       <li><a href="#how">How it Works</a></li>
-      <li><a href="#categories">Browse Skills</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#reviews">Community</a></li>
-      <li><a href="#faq">FAQ</a></li>
+      <li><a href="{% url 'browse' %}">Browse Skills</a></li>
+      <li><a href="{% url 'live_direct' %}">Conference Call</a></li>
     </ul>
 
     <div class="nav-cta">
@@ -1795,10 +1793,8 @@
 
 <div class="mobile-nav-menu" id="mobileNavMenu" aria-hidden="true">
   <a href="#how" class="mobile-nav-link">How it Works</a>
-  <a href="#categories" class="mobile-nav-link">Browse Skills</a>
-  <a href="#features" class="mobile-nav-link">Features</a>
-  <a href="#reviews" class="mobile-nav-link">Community</a>
-  <a href="#faq" class="mobile-nav-link">FAQ</a>
+  <a href="{% url 'browse' %}" class="mobile-nav-link">Browse Skills</a>
+  <a href="{% url 'live_direct' %}" class="mobile-nav-link">Conference Call</a>
   <a href="{% url 'login' %}" class="mobile-nav-link mobile-nav-login">Log In</a>
 </div>
 
@@ -1821,8 +1817,8 @@
     <a href="{% url 'register' %}" class="btn-hero-primary">
       🚀 Join Skill-Verse Free
     </a>
-    <a href="#categories" class="btn-hero-ghost">
-      🔍 Explore Skills
+    <a href="#how" class="btn-hero-ghost">
+      🔍 How It Works
     </a>
   </div>
 
@@ -1939,316 +1935,10 @@
         <p class="how-desc">Collect peer reviews, earn official Skill-Verse verified certificates, and unlock new badges.</p>
       </div>
     </div>
-  </div>
-</section>
 
-<!-- ── CATEGORIES ── -->
-<section class="categories-section section-pad" id="categories">
-  <div class="container">
-    <div class="categories-header reveal">
-      <div class="section-tag">📚 Limitless Horizons</div>
-      <h2 class="section-title">Explore Skill Categories</h2>
-      <p class="section-desc">Whatever your ambition, discover experts willing to share real-world experience.</p>
-    </div>
-
-    <!-- Quick filter search bar -->
-    <div class="cat-search-bar reveal">
-      <i class="fa-solid fa-magnifying-glass cat-search-icon"></i>
-      <input type="text" id="categorySearchInput" class="cat-search-input" placeholder="Search categories (e.g., Coding, Music, Cooking)...">
-    </div>
-
-    <div class="categories-grid" id="categoriesGrid">
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="design ui ux graphic branding">
-        <div class="cat-card-top">
-          <span class="cat-emoji">🎨</span>
-          <span class="cat-pill">48+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">UI & Design</span>
-          <span class="cat-desc">Figma, UX Research, Brand Identity & 3D Art</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="coding programming web python javascript ai">
-        <div class="cat-card-top">
-          <span class="cat-emoji">💻</span>
-          <span class="cat-pill">120+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Coding & Tech</span>
-          <span class="cat-desc">Python, React, Full-stack Web, Mobile & AI</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="music guitar piano audio singing production">
-        <div class="cat-card-top">
-          <span class="cat-emoji">🎸</span>
-          <span class="cat-pill">35+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Music & Audio</span>
-          <span class="cat-desc">Guitar, Piano, Vocals, Beats & Sound Mixing</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="languages spanish french japanese german english">
-        <div class="cat-card-top">
-          <span class="cat-emoji">🗣️</span>
-          <span class="cat-pill">60+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Languages</span>
-          <span class="cat-desc">Spanish, Japanese, French, German & Fluency</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="fitness yoga strength health workout nutrition">
-        <div class="cat-card-top">
-          <span class="cat-emoji">🏃</span>
-          <span class="cat-pill">28+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Fitness & Health</span>
-          <span class="cat-desc">Yoga, Calisthenics, HIIT, Mobility & Nutrition</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="cooking baking culinary recipes barista meal">
-        <div class="cat-card-top">
-          <span class="cat-emoji">🍳</span>
-          <span class="cat-pill">30+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Culinary & Baking</span>
-          <span class="cat-desc">Sourdough, Italian Cuisine, Pastry & Knife Skills</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="business marketing finance startup sales pitch">
-        <div class="cat-card-top">
-          <span class="cat-emoji">📈</span>
-          <span class="cat-pill">54+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Business & Startups</span>
-          <span class="cat-desc">Digital Marketing, Pitch Decks & Finance</span>
-        </div>
-      </a>
-
-      <a href="{% url 'login' %}" class="category-card reveal" data-category="photography editing lightroom camera video portraits">
-        <div class="cat-card-top">
-          <span class="cat-emoji">📷</span>
-          <span class="cat-pill">25+ Skills</span>
-        </div>
-        <div>
-          <span class="cat-name">Photography & Film</span>
-          <span class="cat-desc">Portraits, Lighting, Color Grading & Premiere</span>
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ── FEATURES ── -->
-<section class="features-section section-pad" id="features">
-  <div class="container">
-    <div class="features-grid">
-      <div class="reveal">
-        <div class="section-tag">✨ Built For Real Community</div>
-        <h2 class="section-title">Everything Built For Seamless Collaboration</h2>
-        <p class="section-desc" style="margin-bottom: 36px;">No hidden subscription fees, no paywalls. A platform designed from the ground up for authentic skill growth.</p>
-
-        <div class="features-list">
-          <div class="feature-item">
-            <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
-            <div class="feature-text">
-              <h4>Skye AI Assistant</h4>
-              <p>Get personalized guidance on learning curves, swap etiquette, and skill descriptions 24/7.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon"><i class="fa-solid fa-video"></i></div>
-            <div class="feature-text">
-              <h4>Live 1-on-1 Sessions</h4>
-              <p>Built-in interactive video rooms and batch sessions tailored for interactive learning.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon"><i class="fa-solid fa-certificate"></i></div>
-            <div class="feature-text">
-              <h4>Verified Certificates</h4>
-              <p>Issue and receive verified skill credentials on your public profile as tangible proof of mastery.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <div class="feature-text">
-              <h4>Safe & 2FA Protected</h4>
-              <p>OTP verification, community ratings, and strict security keep your journey safe.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="reveal">
-        <div class="visual-card">
-          <div class="vc-header">
-            <span class="vc-title">🌟 Community Leaderboard</span>
-            <span class="vc-badge"><span class="pulse-dot"></span> Live Now</span>
-          </div>
-
-          <div class="vc-profile-row">
-            <div class="vc-avatar av-1">👩‍💻</div>
-            <div class="vc-info">
-              <div class="vc-name">Priya Sharma</div>
-              <div class="vc-skill">Offers: Python · Wants: Guitar</div>
-            </div>
-            <span class="vc-rating">★ 4.9 (24 Swaps)</span>
-          </div>
-
-          <div class="vc-profile-row">
-            <div class="vc-avatar av-2">🎸</div>
-            <div class="vc-info">
-              <div class="vc-name">Arjun Mehta</div>
-              <div class="vc-skill">Offers: Guitar · Wants: Django</div>
-            </div>
-            <span class="vc-rating">★ 5.0 (31 Swaps)</span>
-          </div>
-
-          <div class="vc-profile-row">
-            <div class="vc-avatar av-3">👨‍🎨</div>
-            <div class="vc-info">
-              <div class="vc-name">Sara Chen</div>
-              <div class="vc-skill">Offers: UI Design · Wants: Spanish</div>
-            </div>
-            <span class="vc-rating">★ 4.8 (18 Swaps)</span>
-          </div>
-
-          <div style="margin-top: 24px; padding: 18px; background: rgba(12,108,99,0.08); border: 1.5px solid rgba(12,108,99,0.2); border-radius: 16px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-              <span style="font-size: 0.85rem; color: #0c6c63; font-weight: 800;"><i class="fa-solid fa-sparkles"></i> AI Instant Match</span>
-              <a href="{% url 'chatboat' %}" style="font-size: 0.8rem; color: #0c6c63; font-weight: 800; text-decoration: none;">Launch AI Chat ↗</a>
-            </div>
-            <div style="font-size: 0.88rem; color: var(--text2); line-height: 1.6;">"Great match found! Priya & Arjun have complimentary schedules and 98% skill affinity."</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── TESTIMONIALS / COMMUNITY ── -->
-<section class="reviews-section" id="reviews">
-  <div class="container">
-    <div class="reviews-header reveal">
-      <div class="section-tag">💬 Real Stories</div>
-      <h2 class="section-title">Loved by 1,200+ Active Learners</h2>
-      <p class="section-desc">See how community members are exchanging skills and opening doors without spending a cent.</p>
-    </div>
-
-    <div class="reviews-grid">
-      <div class="review-card reveal">
-        <div class="review-stars">★★★★★</div>
-        <p class="review-quote">"I traded 4 weeks of Python lessons for conversational Japanese with a Tokyo native. Best learning experience I've ever had!"</p>
-        <div class="review-author">
-          <div class="review-av" style="background:#e0e7ff;">👨‍💻</div>
-          <div class="review-meta">
-            <h5>Liam Vance</h5>
-            <p>Software Engineer · 12 Swaps</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="review-card reveal">
-        <div class="review-stars">★★★★★</div>
-        <p class="review-quote">"Skill-Verse removed the financial barrier to learning graphic design. I taught financial accounting in return. It's a win-win."</p>
-        <div class="review-author">
-          <div class="review-av" style="background:#fef3c7;">👩‍💼</div>
-          <div class="review-meta">
-            <h5>Nadia Patel</h5>
-            <p>Financial Analyst · 9 Swaps</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="review-card reveal">
-        <div class="review-stars">★★★★★</div>
-        <p class="review-quote">"The verified certificates I earned through teaching live sessions helped me stand out in my latest job interviews!"</p>
-        <div class="review-author">
-          <div class="review-av" style="background:#d1fae5;">🎨</div>
-          <div class="review-meta">
-            <h5>Carlos Mendez</h5>
-            <p>UI Designer · 22 Swaps</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── FAQ SECTION ── -->
-<section class="faq-section section-pad" id="faq">
-  <div class="container">
-    <div class="faq-header reveal">
-      <div class="section-tag">❓ Got Questions?</div>
-      <h2 class="section-title">Frequently Asked Questions</h2>
-      <p class="section-desc">Everything you need to know about getting started on Skill-Verse.</p>
-    </div>
-
-    <div class="faq-accordion reveal">
-      <div class="faq-item active">
-        <div class="faq-question">
-          <span>Is Skill-Verse really 100% free?</span>
-          <i class="fa-solid fa-chevron-down faq-icon"></i>
-        </div>
-        <div class="faq-answer">
-          Yes! Skill-Verse is built on the philosophy of reciprocity. You give your time and knowledge in one discipline, and receive expert tutoring in another. No cash transaction is required.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>What if I'm a complete beginner?</span>
-          <i class="fa-solid fa-chevron-down faq-icon"></i>
-        </div>
-        <div class="faq-answer">
-          Everyone is good at something! You don't need to be a world-class professional. You can teach beginner-level guitar, basic cooking, conversational native language, or workout motivation.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>How do live exchange sessions work?</span>
-          <i class="fa-solid fa-chevron-down faq-icon"></i>
-        </div>
-        <div class="faq-answer">
-          Once you and your partner accept a swap request, you can use our built-in messaging to pick a time and launch an interactive live video room directly inside Skill-Verse.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>How does Skye AI help me?</span>
-          <i class="fa-solid fa-chevron-down faq-icon"></i>
-        </div>
-        <div class="faq-answer">
-          Skye can help you craft compelling skill descriptions, break down curriculum topics into bite-sized lessons, and suggest matching skill swaps tailored to your goals.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── CTA BANNER ── -->
-<section class="cta-section section-pad">
-  <div class="container">
-    <div class="cta-box reveal">
-      <h2 class="cta-title">Everyone Is Good At Something</h2>
-      <p class="cta-desc">Start by listing one skill today. Someone out there is waiting for exactly what you know. Join our vibrant community for free.</p>
-      <div class="cta-actions">
-        <a href="{% url 'register' %}" class="btn-cta-white">🚀 Create Free Account</a>
-        <a href="{% url 'login' %}" class="btn-cta-outline">Log In Now →</a>
-      </div>
+    <div class="hero-actions" style="margin-top: 48px; margin-bottom: 0; justify-content: center;">
+      <a href="{% url 'register' %}" class="btn-hero-primary">🚀 Create Free Account</a>
+      <a href="{% url 'login' %}" class="btn-hero-ghost">Log In Now →</a>
     </div>
   </div>
 </section>
@@ -2269,9 +1959,9 @@
         <h4>Explore</h4>
         <ul>
           <li><a href="#how">How it Works</a></li>
-          <li><a href="#categories">Browse Skills</a></li>
-          <li><a href="#features">Key Features</a></li>
-          <li><a href="#reviews">Testimonials</a></li>
+          <li><a href="{% url 'browse' %}">Browse Skills</a></li>
+          <li><a href="{% url 'live_direct' %}">Conference Call</a></li>
+          <li><a href="{% url 'chatboat' %}">Skye AI</a></li>
         </ul>
       </div>
 
