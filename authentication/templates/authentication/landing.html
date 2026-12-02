@@ -77,11 +77,16 @@
     100% { transform: translate(-40px, 80px) scale(0.95); }
   }
 
-  /* ─── NAVBAR ─── */
-  nav {
+  /* ─── FIXED HEADER (NAVBAR + ATTACHED TICKER STRIP) ─── */
+  .site-header {
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 1000;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: relative;
     padding: 0 40px;
     height: 72px;
     display: flex;
@@ -214,7 +219,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 64px 24px 70px;
+    padding: 150px 24px 70px;
   }
 
   .hero-badge {
@@ -516,8 +521,8 @@
     overflow: hidden;
     background: rgba(12, 108, 99, 0.92);
     color: #ffffff;
-    padding: 11px 0;
-    margin-top: 72px;
+    padding: 10px 0;
+    margin-top: 0;
     position: relative;
     z-index: 10;
     backdrop-filter: blur(10px);
@@ -1571,7 +1576,7 @@
       box-shadow: 0 16px 40px rgba(12, 108, 99, 0.14);
       padding: 0 16px;
       gap: 4px;
-      z-index: 999;
+      z-index: 1001;
       max-height: 0;
       overflow: hidden;
       opacity: 0;
@@ -1682,10 +1687,10 @@
       padding: 0 16px;
     }
     .ticker-wrap {
-      margin-top: 64px;
+      margin-top: 0;
     }
     .hero {
-      padding: 48px 16px 50px;
+      padding: 126px 16px 50px;
     }
     .hero-title {
       font-size: 2.35rem;
@@ -1748,29 +1753,45 @@
   <div class="orb orb-4"></div>
 </div>
 
-<!-- ── NAVBAR ── -->
-<nav id="navbar">
-  <a href="{% url 'landing' %}" class="nav-logo">
-    <div class="nav-logo-icon">🌐</div>
-    <span class="nav-logo-text">Skill-Verse</span>
-  </a>
+<!-- ── FIXED HEADER: NAVBAR + ATTACHED LIVE TICKER STRIP ── -->
+<header class="site-header" id="siteHeader">
+  <nav id="navbar">
+    <a href="{% url 'landing' %}" class="nav-logo">
+      <div class="nav-logo-icon">🌐</div>
+      <span class="nav-logo-text">Skill-Verse</span>
+    </a>
 
-  <ul class="nav-links">
-    <li><a href="#how">How it Works</a></li>
-    <li><a href="#categories">Browse Skills</a></li>
-    <li><a href="#features">Features</a></li>
-    <li><a href="#reviews">Community</a></li>
-    <li><a href="#faq">FAQ</a></li>
-  </ul>
+    <ul class="nav-links">
+      <li><a href="#how">How it Works</a></li>
+      <li><a href="#categories">Browse Skills</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#reviews">Community</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
 
-  <div class="nav-cta">
-    <a href="{% url 'login' %}" class="btn-ghost">Log In</a>
-    <a href="{% url 'register' %}" class="btn-primary">Join Free →</a>
-    <button type="button" class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
-      <i class="fa-solid fa-bars"></i>
-    </button>
+    <div class="nav-cta">
+      <a href="{% url 'login' %}" class="btn-ghost">Log In</a>
+      <a href="{% url 'register' %}" class="btn-primary">Join Free →</a>
+      <button type="button" class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── LIVE TICKER MARQUEE (ATTACHED TO NAVBAR ON SCROLL) ── -->
+  <div class="ticker-wrap">
+    <div class="ticker-content">
+      <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
+      <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
+      <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
+      <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
+      <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
+      <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
+      <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
+      <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
+    </div>
   </div>
-</nav>
+</header>
 
 <div class="mobile-nav-menu" id="mobileNavMenu" aria-hidden="true">
   <a href="#how" class="mobile-nav-link">How it Works</a>
@@ -1779,20 +1800,6 @@
   <a href="#reviews" class="mobile-nav-link">Community</a>
   <a href="#faq" class="mobile-nav-link">FAQ</a>
   <a href="{% url 'login' %}" class="mobile-nav-link mobile-nav-login">Log In</a>
-</div>
-
-<!-- ── LIVE TICKER MARQUEE (ATTACHED BELOW NAVBAR) ── -->
-<div class="ticker-wrap">
-  <div class="ticker-content">
-    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
-    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
-    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
-    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
-    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
-    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
-    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
-    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
-  </div>
 </div>
 
 <!-- ── HERO ── -->
