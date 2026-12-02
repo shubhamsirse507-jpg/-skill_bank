@@ -214,7 +214,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 140px 24px 70px;
+    padding: 64px 24px 70px;
   }
 
   .hero-badge {
@@ -516,7 +516,8 @@
     overflow: hidden;
     background: rgba(12, 108, 99, 0.92);
     color: #ffffff;
-    padding: 12px 0;
+    padding: 11px 0;
+    margin-top: 72px;
     position: relative;
     z-index: 10;
     backdrop-filter: blur(10px);
@@ -1680,8 +1681,11 @@
     .container {
       padding: 0 16px;
     }
+    .ticker-wrap {
+      margin-top: 64px;
+    }
     .hero {
-      padding: 96px 16px 50px;
+      padding: 48px 16px 50px;
     }
     .hero-title {
       font-size: 2.35rem;
@@ -1775,6 +1779,20 @@
   <a href="#reviews" class="mobile-nav-link">Community</a>
   <a href="#faq" class="mobile-nav-link">FAQ</a>
   <a href="{% url 'login' %}" class="mobile-nav-link mobile-nav-login">Log In</a>
+</div>
+
+<!-- ── LIVE TICKER MARQUEE (ATTACHED BELOW NAVBAR) ── -->
+<div class="ticker-wrap">
+  <div class="ticker-content">
+    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
+    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
+    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
+    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
+    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
+    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
+    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
+    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
+  </div>
 </div>
 
 <!-- ── HERO ── -->
@@ -2227,20 +2245,6 @@
     </div>
   </div>
 </section>
-
-<!-- ── LIVE TICKER MARQUEE ── -->
-<div class="ticker-wrap">
-  <div class="ticker-content">
-    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
-    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
-    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
-    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
-    <div class="ticker-item">⚡ <span>Priya S.</span> just scheduled a Python session with <span>Arjun M.</span> (Acoustic Guitar)</div>
-    <div class="ticker-item">⭐ <span>Elena R.</span> completed Spanish exchange with <span>David L.</span> (UI Design)</div>
-    <div class="ticker-item">🏆 <span>Sara K.</span> earned the "Master Mentor" certificate in React.js</div>
-    <div class="ticker-item">🔥 <span>14 live sessions</span> happening right now across 6 timezones!</div>
-  </div>
-</div>
 
 <!-- ── FOOTER ── -->
 <footer>
