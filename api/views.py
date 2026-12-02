@@ -34,8 +34,9 @@ from .serializers import (
     SkillSerializer, SkillExchangeSerializer, ConversationSerializer,
     MessageSerializer, BookingSerializer, ReviewRatingSerializer,
     NotificationSerializer, PlatformReportSerializer, PlatformNoticeSerializer,
-    AuditLogSerializer, SkillCertificateSerializer
+    AuditLogSerializer, SkillCertificateSerializer, SkillCoachRequestSerializer
 )
+from .skillgpt_client import ask_skillgpt, check_skillgpt_health
 
 
 # ---------------------------------------------------------------------------
@@ -548,4 +549,31 @@ class SkillCertificateViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(teacher=self.request.user)
+
+
+# ---------------------------------------------------------------------------
+# SkillGPT Coach API (Detached FastAPI Bridge)
+# ---------------------------------------------------------------------------
+class SkillCoachAPIView(APIView):
+    """Bridge authenticated Skill-Verse requests to the detached SkillGPT service."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        health = check_skillgpt_health()
+        http_status = status.HTTP_200_OK if health['available'] else status.HTTP_503_SERVICE_UNAVAILABLE
+        return Response(health, status=http_status)
+
+    def post(self, request):
+        serializer = SkillCoachRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        result = ask_skillgpt(
+            task=data['task'],
+            skill=data['skill'],
+            user_input=data['input'],
+            max_tokens=data.get('max_tokens'),
+        )
+        http_status = status.HTTP_200_OK if result['available'] else status.HTTP_503_SERVICE_UNAVAILABLE
+        return Response(result, status=http_status)
 

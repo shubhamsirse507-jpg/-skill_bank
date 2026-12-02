@@ -170,3 +170,12 @@ class SkillCertificateSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['certificate_id', 'teacher', 'issue_date']
 
+
+class SkillCoachRequestSerializer(serializers.Serializer):
+    task = serializers.ChoiceField(
+        choices=['assess_level', 'create_roadmap', 'teach_concept', 'give_feedback']
+    )
+    skill = serializers.CharField(max_length=120, trim_whitespace=True)
+    input = serializers.CharField(max_length=2000, trim_whitespace=True)
+    max_tokens = serializers.IntegerField(min_value=1, max_value=256, required=False)
+

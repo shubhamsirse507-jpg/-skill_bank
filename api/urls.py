@@ -13,7 +13,8 @@ from .views import (
     ProfileMeAPIView,
     SkillCategoryViewSet, SkillViewSet, SkillExchangeViewSet,
     MessageListCreateAPIView, BookingViewSet, ReviewRatingViewSet,
-    NotificationViewSet, AdminReportViewSet, SkillCertificateViewSet
+    NotificationViewSet, AdminReportViewSet, SkillCertificateViewSet,
+    SkillCoachAPIView
 )
 
 router = SimpleRouter()
@@ -43,6 +44,9 @@ urlpatterns = [
 
     # Self-hosted WebRTC calling integration (Phase B+)
     path('calling/', include('calling.urls')),
+
+    # Detached SkillGPT skill coaching bridge
+    path('coach/', SkillCoachAPIView.as_view(), name='api_skill_coach'),
 
     # ViewSets
     path('', include(router.urls)),

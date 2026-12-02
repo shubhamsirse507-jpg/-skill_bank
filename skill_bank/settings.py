@@ -373,3 +373,11 @@ PROCTOR_PRIVACY_NOTE = (
     + (" along with small still snapshots on flagged events" if PROCTOR_SNAPSHOTS_ENABLED else "")
     + f" and retained for {PROCTOR_RETENTION_DAYS} days."
 )
+
+# ---------------------------------------------------------------------------
+# Detached SkillGPT Inference Service (ai_model_lab)
+# ---------------------------------------------------------------------------
+SKILLGPT_BASE_URL = os.environ.get('SKILLGPT_BASE_URL', 'http://127.0.0.1:8100').rstrip('/')
+SKILLGPT_API_KEY = os.environ.get('SKILLGPT_API_KEY', '').strip()
+SKILLGPT_TIMEOUT_SEC = float(os.environ.get('SKILLGPT_TIMEOUT_SEC', '10.0'))
+SKILLGPT_DEFAULT_MAX_TOKENS = int(os.environ.get('SKILLGPT_DEFAULT_MAX_TOKENS', '128'))
