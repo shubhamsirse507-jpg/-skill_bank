@@ -56,8 +56,9 @@ python scripts/evaluate.py --config configs/skillgpt.yaml --checkpoint-dir /cont
 
 ## 4. Export Weights Back to Local Serving
 
-Copy these two files from Colab/Drive into your local `ai_model_lab/checkpoints/` folder:
+Copy these three files from Colab/Drive into your local `ai_model_lab/checkpoints/` folder:
 - `/content/drive/MyDrive/skillgpt_30m_ckpt/best/model.safetensors` -> `checkpoints/skillgpt/best/model.safetensors`
+- `/content/drive/MyDrive/skillgpt_30m_ckpt/best/model_config.json` -> `checkpoints/skillgpt/best/model_config.json`
 - `checkpoints/tokenizer/tokenizer.json` -> `checkpoints/tokenizer/tokenizer.json`
 
 Then start `uvicorn` locally and verify `/health` shows `"model_ready": true`:

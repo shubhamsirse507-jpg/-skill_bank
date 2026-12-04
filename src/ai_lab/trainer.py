@@ -180,6 +180,7 @@ def _save_checkpoint(
             "tokens_seen": tokens_seen,
         },
     )
+    _atomic_write_json(tmp_dir / "model_config.json", asdict(model.cfg))
 
     if step_dir.exists():
         shutil.rmtree(step_dir)

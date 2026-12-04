@@ -37,6 +37,7 @@ def test_colab_notebook_structure_and_python_syntax() -> None:
         "scripts/train.py",
         "scripts/evaluate.py",
         "model.safetensors",
+        "model_config.json",
         "tokenizer.json",
     ):
         assert expected in joined

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +12,7 @@ from .config import LabConfig
 from .security import validate_checkpoint_path
 from .skillgpt_config import (
     DEFAULT_CONFIG_REL,
+    ModelConfig,
     SkillGPTConfig,
     format_coaching_prompt,
     load_skillgpt_config,
@@ -40,10 +43,16 @@ class SkillGPTService:
         tokenizer_rel: str = DEFAULT_TOKENIZER_REL,
     ) -> "SkillGPTService":
         """Attempt to load SkillGPT weights and tokenizer; return unready service if absent."""
-        resolved_sg = sg_cfg or load_skillgpt_config(DEFAULT_CONFIG_REL)
+        config_rel = os.environ.get("AI_LAB_SKILLGPT_CONFIG", "").strip() or DEFAULT_CONFIG_REL
+        resolved_sg = sg_cfg or load_skillgpt_config(config_rel)
         weights_path = validate_checkpoint_path(lab_cfg.checkpoint_dir, weights_rel)
         if not weights_path.exists():
             return cls(ready=False, reason=f"Weights not found at {weights_path}", sg_cfg=resolved_sg)
+
+        model_cfg_file = weights_path.parent / "model_config.json"
+        if sg_cfg is None and model_cfg_file.exists():
+            raw_model_cfg = json.loads(model_cfg_file.read_text(encoding="utf-8"))
+            resolved_sg = replace(resolved_sg, model=ModelConfig(**raw_model_cfg))
 
         tok_candidate = validate_checkpoint_path(lab_cfg.checkpoint_dir, tokenizer_rel)
         if not tok_candidate.exists():
