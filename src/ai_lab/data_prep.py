@@ -18,12 +18,22 @@ _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\w)")
 _SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_SECRET_TOKEN_RE = re.compile(r"\b(?:sk-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,})\b")
+_ENV_SECRET_RE = re.compile(
+    r"(?im)^[ \t]*(?:SECRET_KEY|AI_LAB_API_KEY|SKILLGPT_API_KEY|GEMINI_API_KEY|GROQ_API_KEY|BREVO_API_KEY|EMAIL_HOST_PASSWORD|DATABASE_URL)\s*=\s*\S+"
+)
+_LOCAL_PATH_RE = re.compile(
+    r"(?:[A-Za-z]:\\(?:Users|Django_framework|Documents and Settings)\\[^\s\"'<>]+|/(?:Users|home)/[A-Za-z0-9._-]+/[^\s\"'<>]+)"
+)
 
 _PII_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("email", _EMAIL_RE, "[EMAIL]"),
     ("phone", _PHONE_RE, "[PHONE]"),
     ("ssn", _SSN_RE, "[SSN]"),
     ("ipv4", _IPV4_RE, "[IP]"),
+    ("api_token", _SECRET_TOKEN_RE, "[SECRET_TOKEN]"),
+    ("env_secret", _ENV_SECRET_RE, "[ENV_SECRET]"),
+    ("local_path", _LOCAL_PATH_RE, "[LOCAL_PATH]"),
 )
 
 _WHITESPACE_RE = re.compile(r"\s+")

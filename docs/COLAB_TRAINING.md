@@ -24,8 +24,12 @@ python -m pytest -v
 Use [configs/skillgpt_smoke.yaml](../configs/skillgpt_smoke.yaml) first to verify every stage and checkpoint resume in under 1 minute before preparing a large corpus:
 
 ```bash
+export WANDB_DISABLED=true
+export WANDB_MODE=disabled
 mkdir -p data/raw
 cp data/examples/seed_coaching.jsonl data/raw/seed_coaching.jsonl
+cp data/examples/coding_py_c_cs_seed.jsonl data/raw/coding_py_c_cs_seed.jsonl
+cp data/examples/defensive_security_seed.jsonl data/raw/defensive_security_seed.jsonl
 
 python scripts/prepare_data.py --config configs/skillgpt_smoke.yaml
 python scripts/train_tokenizer.py --config configs/skillgpt_smoke.yaml

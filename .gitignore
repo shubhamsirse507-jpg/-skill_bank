@@ -26,5 +26,6 @@ artifacts/
 # Datasets & logs
 data/raw/
 data/processed/
+data/sources/
 logs/
 *.log

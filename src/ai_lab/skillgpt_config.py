@@ -36,12 +36,14 @@ class TaskConfig:
 class DataConfig:
     raw_dir: Path
     processed_dir: Path
+    sources_dir: Path
     sources_doc: Path
     train_ratio: float
     val_ratio: float
     test_ratio: float
     min_chars: int
     max_chars: int
+    corpus_chunk_chars: int
     pii_action: str
     overlap_ngram_size: int
 
@@ -154,6 +156,8 @@ def _validate_config(cfg: SkillGPTConfig) -> None:
         raise ValueError("All data split ratios must be > 0.")
     if cfg.data.min_chars <= 0 or cfg.data.max_chars <= cfg.data.min_chars:
         raise ValueError("data.max_chars must be greater than data.min_chars > 0.")
+    if cfg.data.corpus_chunk_chars < cfg.data.min_chars or cfg.data.corpus_chunk_chars > cfg.data.max_chars:
+        raise ValueError("data.corpus_chunk_chars must lie within [min_chars, max_chars].")
     if cfg.data.pii_action not in {"reject", "redact"}:
         raise ValueError("data.pii_action must be 'reject' or 'redact'.")
     if cfg.data.overlap_ngram_size < 1:
@@ -239,12 +243,14 @@ def load_skillgpt_config(
         data=DataConfig(
             raw_dir=resolve_confined_path(root_dir, str(d_raw["raw_dir"])),
             processed_dir=resolve_confined_path(root_dir, str(d_raw["processed_dir"])),
+            sources_dir=resolve_confined_path(root_dir, str(d_raw["sources_dir"])),
             sources_doc=resolve_confined_path(root_dir, str(d_raw["sources_doc"])),
             train_ratio=float(d_raw["train_ratio"]),
             val_ratio=float(d_raw["val_ratio"]),
             test_ratio=float(d_raw["test_ratio"]),
             min_chars=int(d_raw["min_chars"]),
             max_chars=int(d_raw["max_chars"]),
+            corpus_chunk_chars=int(d_raw["corpus_chunk_chars"]),
             pii_action=str(d_raw["pii_action"]),
             overlap_ngram_size=int(d_raw["overlap_ngram_size"]),
         ),

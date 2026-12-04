@@ -22,12 +22,14 @@ tasks:
 data:
   raw_dir: "data/raw"
   processed_dir: "data/processed"
+  sources_dir: "data/sources"
   sources_doc: "data/SOURCES.md"
   train_ratio: 0.80
   val_ratio: 0.10
   test_ratio: 0.10
   min_chars: 32
   max_chars: 4000
+  corpus_chunk_chars: 1200
   pii_action: "reject"
   overlap_ngram_size: 5
 
