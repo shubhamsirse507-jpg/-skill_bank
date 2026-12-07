@@ -193,3 +193,34 @@ def test_overlap_detector_catches_train_eval_leakage() -> None:
     ]
     overlaps = find_split_overlaps(tr, ev, ngram_size=5)
     assert len(overlaps) == 1
+
+
+def test_prepare_dataset_drops_boilerplate_near_duplicates(tmp_path: Path) -> None:
+    cfg_path = _write_test_setup(tmp_path)
+    rows = _sample_rows()
+    # Add two distinct prompts with identical boilerplate output and one near-duplicate output
+    rows.append(
+        {
+            "task": "teach_concept",
+            "skill": "Python",
+            "input": "Different question one about lists and loops",
+            "output": "You are at a solid beginner-intermediate level in Python fundamentals.",
+            "source_id": "cc0_seed",
+        }
+    )
+    rows.append(
+        {
+            "task": "teach_concept",
+            "skill": "Python",
+            "input": "Different question two about git rebase",
+            "output": "Merge keeps branching history intact; rebase replays commits cleanly onto a base branch today.",
+            "source_id": "cc0_seed",
+        }
+    )
+    (tmp_path / "data" / "raw" / "rows.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+    )
+    cfg = load_skillgpt_config(cfg_path.name, root_dir=tmp_path)
+    report = prepare_dataset(cfg)
+    assert report.overlap_count == 0
+    assert report.deduped_dropped >= 1

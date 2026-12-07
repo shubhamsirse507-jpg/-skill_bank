@@ -9,7 +9,6 @@ __pycache__/
 # Secrets & local environment
 .env
 .env.*
-!.env.example
 
 # Model weights & artifacts
 checkpoints/

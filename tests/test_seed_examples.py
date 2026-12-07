@@ -21,9 +21,9 @@ def test_smoke_config_and_seed_dataset_prepare_cleanly(tmp_path: Path) -> None:
     cfg = load_skillgpt_config("skillgpt_smoke.yaml", root_dir=tmp_path)
     report = prepare_dataset(cfg)
 
-    assert report.total_read == 40
-    assert report.valid_kept == 40
+    assert report.total_read == 44
+    assert report.valid_kept == 44
     assert report.rejected_invalid == 0
     assert report.rejected_pii == 0
     assert report.overlap_count == 0
-    assert report.train_count + report.val_count + report.test_count == 40
+    assert report.train_count + report.val_count + report.test_count == 44

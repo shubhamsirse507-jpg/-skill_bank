@@ -121,6 +121,59 @@ def _word_ngrams(text: str, n: int) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
 
 
+def _build_train_ngram_index(
+    train_records: list[RawRecord],
+    ngram_size: int,
+) -> tuple[list[set[tuple[str, ...]]], dict[tuple[str, ...], list[int]]]:
+    train_grams: list[set[tuple[str, ...]]] = []
+    index: dict[tuple[str, ...], list[int]] = {}
+    for idx, rec in enumerate(train_records):
+        grams = _word_ngrams(rec.target_output, ngram_size)
+        train_grams.append(grams)
+        for gram in grams:
+            index.setdefault(gram, []).append(idx)
+    return train_grams, index
+
+
+def _max_ngram_containment(
+    eval_grams: set[tuple[str, ...]],
+    train_grams: list[set[tuple[str, ...]]],
+    index: dict[tuple[str, ...], list[int]],
+) -> float:
+    if not eval_grams:
+        return 0.0
+    hits: dict[int, int] = {}
+    for gram in eval_grams:
+        for tr_idx in index.get(gram, ()):
+            hits[tr_idx] = hits.get(tr_idx, 0) + 1
+    best = 0.0
+    for tr_idx, shared in hits.items():
+        denom = min(len(eval_grams), len(train_grams[tr_idx]))
+        if denom > 0:
+            ratio = shared / denom
+            if ratio > best:
+                best = ratio
+    return best
+
+
+def _filter_near_dup_eval(
+    train_records: list[RawRecord],
+    eval_records: list[RawRecord],
+    ngram_size: int,
+    near_dup_threshold: float = 0.85,
+) -> tuple[list[RawRecord], int]:
+    train_grams, index = _build_train_ngram_index(train_records, ngram_size)
+    kept: list[RawRecord] = []
+    dropped = 0
+    for rec in eval_records:
+        eval_grams = _word_ngrams(rec.target_output, ngram_size)
+        if _max_ngram_containment(eval_grams, train_grams, index) >= near_dup_threshold:
+            dropped += 1
+        else:
+            kept.append(rec)
+    return kept, dropped
+
+
 def find_split_overlaps(
     train_records: list[RawRecord],
     eval_records: list[RawRecord],
@@ -136,7 +189,7 @@ def find_split_overlaps(
         _text_hash(f"{r.task}|{normalize_text(r.skill)}|{normalize_text(r.user_input)}")
         for r in train_records
     }
-    train_output_grams = [_word_ngrams(r.target_output, ngram_size) for r in train_records]
+    train_grams, index = _build_train_ngram_index(train_records, ngram_size)
 
     overlaps: list[str] = []
     for idx, rec in enumerate(eval_records):
@@ -153,14 +206,9 @@ def find_split_overlaps(
             continue
 
         eval_grams = _word_ngrams(rec.target_output, ngram_size)
-        if eval_grams:
-            for tr_grams in train_output_grams:
-                if not tr_grams:
-                    continue
-                overlap_ratio = len(eval_grams & tr_grams) / min(len(eval_grams), len(tr_grams))
-                if overlap_ratio >= near_dup_threshold:
-                    overlaps.append(f"eval[{idx}]: near-duplicate output ({overlap_ratio:.2f})")
-                    break
+        ratio = _max_ngram_containment(eval_grams, train_grams, index)
+        if ratio >= near_dup_threshold:
+            overlaps.append(f"eval[{idx}]: near-duplicate output ({ratio:.2f})")
     return overlaps
 
 
@@ -253,6 +301,7 @@ def prepare_dataset(
     redacted_pii = 0
     deduped_dropped = 0
     seen_full_hashes: set[str] = set()
+    seen_output_hashes: set[str] = set()
     grouped_by_prompt: dict[str, list[RawRecord]] = {}
 
     for jsonl_path in files:
@@ -311,10 +360,12 @@ def prepare_dataset(
                 full_key = _text_hash(
                     f"{task}|{normalize_text(skill)}|{normalize_text(user_input)}|{normalize_text(target_output)}"
                 )
-                if full_key in seen_full_hashes:
+                output_key = _text_hash(normalize_text(target_output))
+                if full_key in seen_full_hashes or output_key in seen_output_hashes:
                     deduped_dropped += 1
                     continue
                 seen_full_hashes.add(full_key)
+                seen_output_hashes.add(output_key)
 
                 prompt_key = _text_hash(f"{task}|{normalize_text(skill)}|{normalize_text(user_input)}")
                 grouped_by_prompt.setdefault(prompt_key, []).append(
@@ -329,6 +380,18 @@ def prepare_dataset(
 
     groups = [grouped_by_prompt[k] for k in sorted(grouped_by_prompt)]
     train_records, val_records, test_records = _split_groups(groups, cfg)
+
+    val_records, val_dropped = _filter_near_dup_eval(
+        train_records, val_records, ngram_size=cfg.data.overlap_ngram_size
+    )
+    test_records, test_dropped = _filter_near_dup_eval(
+        train_records, test_records, ngram_size=cfg.data.overlap_ngram_size
+    )
+    deduped_dropped += val_dropped + test_dropped
+    if not val_records or not test_records:
+        raise ValueError(
+            "Validation or test split became empty after near-duplicate filtering; provide more diverse examples."
+        )
 
     overlaps = find_split_overlaps(
         train_records,
