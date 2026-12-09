@@ -21,6 +21,7 @@ _SKILL_KEYWORDS = re.compile(
     r'skill|learn|teach|course|lesson|tutorial|practice|study|master|beginner|advanced|'
     r'career|job|profession|freelance|internship|hire|interview|resume|portfolio|'
     r'python|django|javascript|react|node|html|css|sql|java|flutter|kotlin|swift|'
+    r'c#|csharp|cybersecurity|security|defensive|owasp|code|coding|git|docker|linux|'
     r'design|figma|ui|ux|photoshop|illustrator|blender|video|edit|'
     r'music|guitar|piano|drum|sing|vocal|instrument|'
     r'language|english|hindi|spanish|french|german|japanese|arabic|'
@@ -201,14 +202,48 @@ def call_gemini_api(prompt, api_key, image_data=None):
         return res_data['candidates'][0]['content']['parts'][0]['text']
 
 
-def generate_ai_response(prompt, requested_provider="gemini", image_data=None):
+def _call_skye_local(prompt, task="teach_concept", skill="General"):
+    """Route strictly to local detached SkillGPT/Skye service with zero internet fallback."""
+    from api.skillgpt_client import ALLOWED_COACH_TASKS, ask_skillgpt
+
+    safe_task = task if task in ALLOWED_COACH_TASKS else "teach_concept"
+    safe_skill = (skill or "General").strip()[:120] or "General"
+    result = ask_skillgpt(task=safe_task, skill=safe_skill, user_input=prompt)
+    if not result.get("available"):
+        return {
+            "success": True,
+            "provider_used": "Skye Local (Offline)",
+            "response": (
+                "Local **Skye** inference server (`127.0.0.1:8100`) is offline. "
+                "No data was sent to the internet. Start `uvicorn` in `ai_model_lab` and retry."
+            ),
+        }
+    if not result.get("model_ready"):
+        return {
+            "success": True,
+            "provider_used": "Skye Local (Sandbox Ready)",
+            "response": (
+                "Local **Skye** server is running on `127.0.0.1:8100`, but trained weights are not loaded yet "
+                "(`model_ready: false`). Export `model.safetensors` + `tokenizer.json` from Colab into `checkpoints/`."
+            ),
+        }
+    return {
+        "success": True,
+        "provider_used": "Skye (Local 127.0.0.1)",
+        "response": result.get("output", ""),
+    }
+
+
+def generate_ai_response(prompt, requested_provider="gemini", image_data=None, task="teach_concept", skill="General"):
     """
-    Generate AI response via cloud/public APIs (Gemini, Groq, DuckDuckGo, Pollinations)
-    with Skill_Data knowledge base enrichment and offline fallback.
-    Skye is restricted to skill/learning topics — off-topic questions are blocked.
+    Generate AI response via local detached Skye (127.0.0.1) or cloud/public APIs
+    with Skill_Data knowledge base enrichment and optional topic guard.
     """
-    # ── Topic Guard: block non-skill questions ────────────────────────────────
-    if not image_data and not is_skill_related(prompt):
+    if requested_provider == "skye_local":
+        return _call_skye_local(prompt, task=task, skill=skill)
+
+    # ── Topic Guard (paused when SKYE_TOPIC_GUARD_ENABLED=False) ──────────────
+    if getattr(settings, 'SKYE_TOPIC_GUARD_ENABLED', False) and not image_data and not is_skill_related(prompt):
         logger.info("[Skye] Off-topic question blocked: %s", prompt[:80])
         return {
             "success": True,

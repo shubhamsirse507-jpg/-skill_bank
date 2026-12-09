@@ -381,3 +381,4 @@ SKILLGPT_BASE_URL = os.environ.get('SKILLGPT_BASE_URL', 'http://127.0.0.1:8100')
 SKILLGPT_API_KEY = os.environ.get('SKILLGPT_API_KEY', '').strip()
 SKILLGPT_TIMEOUT_SEC = float(os.environ.get('SKILLGPT_TIMEOUT_SEC', '10.0'))
 SKILLGPT_DEFAULT_MAX_TOKENS = int(os.environ.get('SKILLGPT_DEFAULT_MAX_TOKENS', '128'))
+SKYE_TOPIC_GUARD_ENABLED = os.environ.get('SKYE_TOPIC_GUARD_ENABLED', 'False').lower() == 'true'

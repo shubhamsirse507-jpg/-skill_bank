@@ -30,6 +30,8 @@ def chat_api(request):
         prompt = data.get('message', '').strip()
         provider = data.get('provider', 'gemini')
         image_data = data.get('image', None)
+        task = data.get('task', 'teach_concept')
+        skill = data.get('skill', 'General')
 
         if not prompt and not image_data:
             return JsonResponse({'error': 'Message or image cannot be empty'}, status=400)
@@ -37,7 +39,13 @@ def chat_api(request):
         if not prompt and image_data:
             prompt = "What is shown in this image, and how does it relate to learning or skills?"
 
-        result = generate_ai_response(prompt, requested_provider=provider, image_data=image_data)
+        result = generate_ai_response(
+            prompt,
+            requested_provider=provider,
+            image_data=image_data,
+            task=task,
+            skill=skill,
+        )
         return JsonResponse(result)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
