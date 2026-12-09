@@ -1,28 +1,14 @@
-# Skill-Verse — Run these commands in your terminal after the previous session
+# Skill-Verse — Run Commands (PowerShell)
 
-# 1. Run directly with .venv Python (avoids PowerShell .ps1 ExecutionPolicy blocks)
+# 1. Start Django Development Server
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py runserver
 
-# Optional: if you want `python` without the path in PowerShell, allow local scripts once:
-# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-# .\.venv\Scripts\Activate.ps1
+# 2. Start Detached SkillGPT Inference Server (ai_model_lab on 127.0.0.1:8100)
+#    Run in a separate PowerShell terminal from D:\Django_framework\skill_bank\ai_model_lab:
+.\ai_model_lab\.venv\Scripts\python.exe -m uvicorn ai_lab.api:app --app-dir ai_model_lab\src --host 127.0.0.1 --port 8100 --reload
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 2. Start Ollama + Django together (one command)
-# ─────────────────────────────────────────────────────────────────────────────
-Start-Process -FilePath "C:\Users\shubh\AppData\Local\Programs\Ollama\ollama.exe" -ArgumentList "serve" -WindowStyle Normal; Start-Sleep -Seconds 2; .\.venv\Scripts\python.exe manage.py runserver
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 3. For Render production — expose local Ollama via Cloudflare Tunnel
-#    (Run this AFTER setup: download cloudflared.exe first — see start_ollama_tunnel.ps1)
-# ─────────────────────────────────────────────────────────────────────────────
-# Step A: Run the tunnel script (shows a public URL like https://xxxx.trycloudflare.com)
-#         powershell -ExecutionPolicy Bypass -File .\start_ollama_tunnel.ps1
-#
-# Step B: Copy the public URL and set it in Render dashboard:
-#         OLLAMA_HOST = https://xxxx.trycloudflare.com
-#
-# Step C: Auto-start Ollama on Windows login (run ONCE as Administrator):
-#         powershell -ExecutionPolicy Bypass -File .\setup_ollama_autostart.ps1
-# ─────────────────────────────────────────────────────────────────────────────
+# 3. Run SkillGPT Verification & Tests (from D:\Django_framework\skill_bank\ai_model_lab):
+#    .\.venv\Scripts\python.exe scripts\check_env.py
+#    .\.venv\Scripts\python.exe -m pytest -v
+#    .\.venv\Scripts\python.exe scripts\smoke_client.py

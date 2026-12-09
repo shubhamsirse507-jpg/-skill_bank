@@ -1,4 +1,4 @@
-<!-- Skill-Verse Floating AI Assistant Widget (Local Ollama Powered) -->
+<!-- Skill-Verse Floating AI Assistant Widget (Skye AI) -->
 <style>
   .sv-ai-fab {
     position: fixed;
@@ -154,7 +154,7 @@
   }
 </style>
 
-<button type="button" class="sv-ai-fab" id="svAiFab" title="Ask Skye (Local Ollama AI)">
+<button type="button" class="sv-ai-fab" id="svAiFab" title="Ask Skye AI">
   <i class="fa-solid fa-robot"></i>
 </button>
 
@@ -162,13 +162,13 @@
   <div class="sv-ai-head">
     <div class="sv-ai-head-title">
       <i class="fa-solid fa-sparkles"></i> Skye AI
-      <span class="sv-ai-badge">Local Ollama</span>
+      <span class="sv-ai-badge">Skill Assistant</span>
     </div>
     <button type="button" class="sv-ai-close" id="svAiClose" aria-label="Close AI assistant">&times;</button>
   </div>
   <div class="sv-ai-body" id="svAiBody">
     <div class="sv-ai-msg bot">
-      👋 Hi! I'm <strong>Skye</strong>, running on <strong>Local Ollama</strong> (no Gemini API key). Ask me about skills, learning roadmaps, or finding a swap partner!
+      👋 Hi! I'm <strong>Skye</strong>, your Skill-Verse learning assistant. Ask me about skills, learning roadmaps, or finding a swap partner!
     </div>
   </div>
   <div class="sv-ai-chips">
@@ -211,7 +211,7 @@
 
     const loading = document.createElement('div');
     loading.className = 'sv-ai-msg bot';
-    loading.textContent = 'Thinking with Local Ollama...';
+    loading.textContent = 'Thinking...';
     body.appendChild(loading);
     body.scrollTop = body.scrollHeight;
 
@@ -219,7 +219,7 @@
       const res = await fetch('/chat/api/send/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, provider: 'ollama' })
+        body: JSON.stringify({ message: text, provider: 'gemini' })
       });
       const data = await res.json();
       loading.textContent = data.response || data.error || 'No response received.';

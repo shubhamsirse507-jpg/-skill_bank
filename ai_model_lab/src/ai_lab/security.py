@@ -51,9 +51,19 @@ def verify_detached_environment() -> dict[str, object]:
     leaked_modules = [
         name for name in sys.modules if name == "django" or name.startswith(("django.", "skill_bank"))
     ]
-    leaked_paths = [
-        p for p in sys.path if "skill_bank" in p.replace("\\", "/").lower()
-    ]
+    ai_root_resolved = AI_LAB_ROOT.resolve()
+    leaked_paths = []
+    for p in sys.path:
+        if not p:
+            continue
+        try:
+            resolved_p = Path(p).resolve()
+            if resolved_p == ai_root_resolved or ai_root_resolved in resolved_p.parents:
+                continue
+        except OSError:
+            pass
+        if "skill_bank" in p.replace("\\", "/").lower():
+            leaked_paths.append(p)
 
     return {
         "ai_lab_root": str(AI_LAB_ROOT),
