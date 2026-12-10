@@ -6,11 +6,13 @@ import json
 import logging
 import math
 import os
+import queue
 import shutil
+import threading
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 import numpy as np
 import torch
@@ -97,6 +99,92 @@ class ShardBatcher:
             x = x.to(device)
             y = y.to(device)
         return x, y
+
+
+_PREFETCH_DONE = object()
+
+
+class _PrefetchBatchIterator:
+    """Overlap CPU batch sampling/pinning with GPU forward-backward execution."""
+
+    def __init__(
+        self,
+        batcher: ShardBatcher,
+        batch_size: int,
+        step_keys: Iterable[int],
+        device: torch.device,
+        prefetch_count: int = 2,
+    ) -> None:
+        self._batcher = batcher
+        self._batch_size = batch_size
+        self._step_keys = step_keys
+        self._device = device
+        self._queue: queue.Queue[Any] = queue.Queue(maxsize=max(1, prefetch_count))
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def __enter__(self) -> "_PrefetchBatchIterator":
+        self._thread = threading.Thread(target=self._worker, name="skillgpt-cpu-prefetch", daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.close()
+
+    def _put_with_stop(self, item: Any) -> bool:
+        while not self._stop_event.is_set():
+            try:
+                self._queue.put(item, timeout=0.05)
+                return True
+            except queue.Full:
+                continue
+        return False
+
+    def _worker(self) -> None:
+        try:
+            for step_key in self._step_keys:
+                if self._stop_event.is_set():
+                    break
+                batch = self._batcher.sample_batch(
+                    self._batch_size,
+                    step_key=step_key,
+                    device=self._device,
+                )
+                if not self._put_with_stop(("ok", batch)):
+                    break
+        except BaseException as exc:  # noqa: BLE001
+            self._put_with_stop(("err", exc))
+        finally:
+            self._put_with_stop(("done", _PREFETCH_DONE))
+
+    def __iter__(self) -> "_PrefetchBatchIterator":
+        return self
+
+    def __next__(self) -> tuple[torch.Tensor, torch.Tensor]:
+        while True:
+            if self._stop_event.is_set():
+                raise StopIteration
+            try:
+                kind, payload = self._queue.get(timeout=0.05)
+            except queue.Empty:
+                if self._thread is not None and not self._thread.is_alive():
+                    raise StopIteration
+                continue
+            if kind == "ok":
+                return payload
+            if kind == "err":
+                raise payload
+            raise StopIteration
+
+    def close(self) -> None:
+        self._stop_event.set()
+        while True:
+            try:
+                self._queue.get_nowait()
+            except queue.Empty:
+                break
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
 
 
 def get_lr(step: int, tr: TrainingConfig) -> float:
@@ -336,92 +424,103 @@ def train_skillgpt(
     tokens_per_step = tr.batch_size * cfg.model.context_length * tr.grad_accum_steps
 
     model.train()
-    for step in range(start_step, max_steps + 1):
-        step_t0 = time.perf_counter()
-        lr = get_lr(step, tr)
-        for group in optimizer.param_groups:
-            group["lr"] = lr
+    step_key_stream = (
+        step * tr.grad_accum_steps + micro
+        for step in range(start_step, max_steps + 1)
+        for micro in range(tr.grad_accum_steps)
+    )
+    with _PrefetchBatchIterator(
+        train_batcher,
+        batch_size=tr.batch_size,
+        step_keys=step_key_stream,
+        device=device,
+        prefetch_count=2,
+    ) as batch_stream:
+        for step in range(start_step, max_steps + 1):
+            step_t0 = time.perf_counter()
+            lr = get_lr(step, tr)
+            for group in optimizer.param_groups:
+                group["lr"] = lr
 
-        optimizer.zero_grad(set_to_none=True)
-        accum_loss = 0.0
-        for micro in range(tr.grad_accum_steps):
-            batch_key = step * tr.grad_accum_steps + micro
-            x, y = train_batcher.sample_batch(tr.batch_size, step_key=batch_key, device=device)
-            with torch.amp.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
-                _, loss = model(x, targets=y)
-                assert loss is not None
-                scaled_loss = loss / tr.grad_accum_steps
-            scaler.scale(scaled_loss).backward()
-            accum_loss += float(loss.item()) / tr.grad_accum_steps
+            optimizer.zero_grad(set_to_none=True)
+            accum_loss = 0.0
+            for _micro in range(tr.grad_accum_steps):
+                x, y = next(batch_stream)
+                with torch.amp.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
+                    _, loss = model(x, targets=y)
+                    assert loss is not None
+                    scaled_loss = loss / tr.grad_accum_steps
+                scaler.scale(scaled_loss).backward()
+                accum_loss += float(loss.item()) / tr.grad_accum_steps
 
-        scaler.unscale_(optimizer)
-        grad_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), tr.grad_clip).item())
-        scaler.step(optimizer)
-        scaler.update()
+            scaler.unscale_(optimizer)
+            grad_norm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), tr.grad_clip).item())
+            scaler.step(optimizer)
+            scaler.update()
 
-        last_train_loss = accum_loss
-        tokens_seen += tokens_this_step(tokens_per_step)
-        tokens_this_run += tokens_per_step
-        step_dt = max(1e-6, time.perf_counter() - step_t0)
-        step_tok_per_sec = tokens_per_step / step_dt
+            last_train_loss = accum_loss
+            tokens_seen += tokens_this_step(tokens_per_step)
+            tokens_this_run += tokens_per_step
+            step_dt = max(1e-6, time.perf_counter() - step_t0)
+            step_tok_per_sec = tokens_per_step / step_dt
 
-        val_loss: float | None = None
-        is_best = False
-        if step % tr.eval_interval == 0 or step == max_steps:
-            val_loss = evaluate_split(
-                model,
-                val_batcher,
-                batch_size=tr.batch_size,
-                eval_batches=tr.eval_batches,
-                device=device,
-                use_amp=use_amp,
-                step_seed=step * 1000,
-            )
-            if val_loss < best_val_loss:
-                best_val_loss = val_loss
-                best_step = step
-                is_best = True
-
-        if step % tr.log_interval == 0 or val_loss is not None or step == start_step or step == max_steps:
-            logging.info(
-                "step=%d/%d | train_loss=%.4f | val_loss=%s | lr=%.2e | grad_norm=%.2f | tokens/sec=%.1f",
-                step,
-                max_steps,
-                last_train_loss,
-                f"{val_loss:.4f}" if val_loss is not None else "n/a",
-                lr,
-                grad_norm,
-                step_tok_per_sec,
-            )
-            with metrics_path.open("a", encoding="utf-8") as m_file:
-                m_file.write(
-                    json.dumps(
-                        {
-                            "step": step,
-                            "train_loss": round(last_train_loss, 6),
-                            "val_loss": round(val_loss, 6) if val_loss is not None else None,
-                            "lr": lr,
-                            "grad_norm": round(grad_norm, 4),
-                            "tokens_per_sec": round(step_tok_per_sec, 2),
-                            "tokens_seen": tokens_seen,
-                        }
-                    )
-                    + "\n"
+            val_loss: float | None = None
+            is_best = False
+            if step % tr.eval_interval == 0 or step == max_steps:
+                val_loss = evaluate_split(
+                    model,
+                    val_batcher,
+                    batch_size=tr.batch_size,
+                    eval_batches=tr.eval_batches,
+                    device=device,
+                    use_amp=use_amp,
+                    step_seed=step * 1000,
                 )
+                if val_loss < best_val_loss:
+                    best_val_loss = val_loss
+                    best_step = step
+                    is_best = True
 
-        if step % tr.save_interval == 0 or step == max_steps or is_best:
-            _save_checkpoint(
-                ckpt_root=ckpt_root,
-                model=model,
-                optimizer=optimizer,
-                scaler=scaler,
-                step=step,
-                best_step=best_step,
-                best_val_loss=best_val_loss,
-                tokens_seen=tokens_seen,
-                keep_checkpoints=tr.keep_checkpoints,
-                is_best=is_best,
-            )
+            if step % tr.log_interval == 0 or val_loss is not None or step == start_step or step == max_steps:
+                logging.info(
+                    "step=%d/%d | train_loss=%.4f | val_loss=%s | lr=%.2e | grad_norm=%.2f | tokens/sec=%.1f",
+                    step,
+                    max_steps,
+                    last_train_loss,
+                    f"{val_loss:.4f}" if val_loss is not None else "n/a",
+                    lr,
+                    grad_norm,
+                    step_tok_per_sec,
+                )
+                with metrics_path.open("a", encoding="utf-8") as m_file:
+                    m_file.write(
+                        json.dumps(
+                            {
+                                "step": step,
+                                "train_loss": round(last_train_loss, 6),
+                                "val_loss": round(val_loss, 6) if val_loss is not None else None,
+                                "lr": lr,
+                                "grad_norm": round(grad_norm, 4),
+                                "tokens_per_sec": round(step_tok_per_sec, 2),
+                                "tokens_seen": tokens_seen,
+                            }
+                        )
+                        + "\n"
+                    )
+
+            if step % tr.save_interval == 0 or step == max_steps or is_best:
+                _save_checkpoint(
+                    ckpt_root=ckpt_root,
+                    model=model,
+                    optimizer=optimizer,
+                    scaler=scaler,
+                    step=step,
+                    best_step=best_step,
+                    best_val_loss=best_val_loss,
+                    tokens_seen=tokens_seen,
+                    keep_checkpoints=tr.keep_checkpoints,
+                    is_best=is_best,
+                )
 
     total_elapsed = max(1e-6, time.perf_counter() - run_start)
     return TrainReport(
