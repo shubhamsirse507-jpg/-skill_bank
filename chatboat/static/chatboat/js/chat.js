@@ -216,14 +216,22 @@ async function sendMessage() {
   showTyping();
 
   const selectedModel = document.getElementById('modelSelector') ? document.getElementById('modelSelector').value : 'gemini';
+  const coachTask = document.getElementById('coachTaskSelector') ? document.getElementById('coachTaskSelector').value : 'teach_concept';
+  const coachSkillEl = document.getElementById('coachSkillInput');
+  const coachSkill = coachSkillEl && coachSkillEl.value.trim() ? coachSkillEl.value.trim() : 'General';
   let reply = '';
   let providerName = '🤖 AI Chat Boat';
 
   try {
+    const payload = { message: input, provider: selectedModel, image: currentImg };
+    if (selectedModel === 'skye_local') {
+      payload.task = coachTask;
+      payload.skill = coachSkill;
+    }
     const res = await fetch('/chat/api/send/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: input, provider: selectedModel, image: currentImg })
+      body: JSON.stringify(payload)
     });
     const data = await res.json();
 
@@ -661,4 +669,13 @@ document.addEventListener('keydown', e => {
 });
 
 // ─── Init ─────────────────────────────────────────────
+const modelSelectorEl = document.getElementById('modelSelector');
+const skyeLocalOptionsEl = document.getElementById('skyeLocalOptions');
+if (modelSelectorEl && skyeLocalOptionsEl) {
+  const syncSkyeLocalOptions = () => {
+    skyeLocalOptionsEl.style.display = modelSelectorEl.value === 'skye_local' ? 'flex' : 'none';
+  };
+  modelSelectorEl.addEventListener('change', syncSkyeLocalOptions);
+  syncSkyeLocalOptions();
+}
 dom.messageInput.focus();

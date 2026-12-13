@@ -90,6 +90,23 @@
             </select>
             <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </div>
+          <div id="skyeLocalOptions" style="display: none; margin-top: 8px; flex-direction: column; gap: 6px;">
+            <select id="coachTaskSelector" class="model-selector" aria-label="SkillGPT Coaching Task">
+              <option value="teach_concept">Task: Teach Concept</option>
+              <option value="create_roadmap">Task: Create Roadmap</option>
+              <option value="assess_level">Task: Assess Level</option>
+              <option value="give_feedback">Task: Give Feedback</option>
+            </select>
+            <input
+              type="text"
+              id="coachSkillInput"
+              class="model-selector"
+              placeholder="Skill (e.g. Python, Django)"
+              value="Python"
+              maxlength="60"
+              aria-label="Target Skill"
+            />
+          </div>
         </div>
 
         <!-- Sidebar actions -->

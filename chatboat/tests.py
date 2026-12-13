@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
-from django.test import TestCase, override_settings
+from django.contrib.auth.models import AnonymousUser
+from django.template.loader import render_to_string
+from django.test import RequestFactory, TestCase, override_settings
 
 from chatboat.ai_service import generate_ai_response, is_skill_related
+from chatboat.views import chat as chat_view
 
 
 class ChatboatSkyeTests(TestCase):
@@ -65,3 +68,21 @@ class ChatboatSkyeTests(TestCase):
         body = resp.json()
         self.assertEqual(body["provider_used"], "Skye (Local 127.0.0.1)")
         self.assertEqual(body["response"], "def hello(): pass")
+        mock_ask.assert_called_once_with(task="teach_concept", skill="Python", user_input="Write Python hello")
+
+    def test_chat_page_includes_skye_local_and_coaching_controls(self) -> None:
+        req = RequestFactory().get('/chat/')
+        req.user = AnonymousUser()
+        resp = chat_view(req)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('value="skye_local"', html)
+        self.assertIn('id="coachTaskSelector"', html)
+        self.assertIn('id="coachSkillInput"', html)
+
+    def test_ai_widget_partial_includes_skye_local_controls(self) -> None:
+        html = render_to_string('partials/ai_widget.html')
+        self.assertIn('id="svAiProvider"', html)
+        self.assertIn('value="skye_local"', html)
+        self.assertIn('id="svAiTask"', html)
+        self.assertIn('id="svAiSkill"', html)

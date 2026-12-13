@@ -17,11 +17,12 @@ logger = logging.getLogger(__name__)
 # ─── Skill-Only Topic Guard ───────────────────────────────────────────────────
 # Skye is restricted to skills, learning, careers, and Skill-Verse platform topics.
 _SKILL_KEYWORDS = re.compile(
+    r'(?:'
     r'\b('
     r'skill|learn|teach|course|lesson|tutorial|practice|study|master|beginner|advanced|'
     r'career|job|profession|freelance|internship|hire|interview|resume|portfolio|'
     r'python|django|javascript|react|node|html|css|sql|java|flutter|kotlin|swift|'
-    r'c#|csharp|cybersecurity|security|defensive|owasp|code|coding|git|docker|linux|'
+    r'csharp|cybersecurity|security|defensive|owasp|code|coding|git|docker|linux|'
     r'design|figma|ui|ux|photoshop|illustrator|blender|video|edit|'
     r'music|guitar|piano|drum|sing|vocal|instrument|'
     r'language|english|hindi|spanish|french|german|japanese|arabic|'
@@ -31,7 +32,10 @@ _SKILL_KEYWORDS = re.compile(
     r'trade|swap|exchange|partner|mentor|coach|tutor|'
     r'certif|bootcamp|workshop|roadmap|project|build|deploy|'
     r'skill.?verse|platform|session|booking|batch|wallet|badge|rating'
-    r')\b',
+    r')\b'
+    r'|(?<!\w)c#(?!\w)'
+    r'|(?<!\w)c\+\+(?!\w)'
+    r')',
     re.IGNORECASE
 )
 
