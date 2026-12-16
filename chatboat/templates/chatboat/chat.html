@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="{% static 'chatboat/css/chat.css' %}" />
+  <link rel="stylesheet" href="{% static 'chatboat/css/chat.css' %}?v=7" />
 </head>
 <body>
 
@@ -174,9 +174,23 @@
         <!-- Welcome Screen -->
         <div class="welcome-screen" id="welcomeScreen">
           <div class="welcome-avatar">
-            <div class="avatar-ring"></div>
             <div class="avatar-inner">
-              <span style="font-size: 38px;">🤖</span>
+              <div
+                data-crystalized-ball
+                data-ball-preset="plasma"
+                data-ball-color="#a7dbd5"
+                data-ball-size="0.82"
+                data-ball-crackle="0.85"
+                data-ball-fill="0.5"
+                data-ball-interactive="true"
+                data-ball-hover-strength="0.6"
+                data-ball-strands="7"
+                data-ball-sparks="0.9"
+                data-ball-depth="0.85"
+                data-ball-dust-speed="2"
+                data-ball-theme="light"
+                style="width: 100%; height: 100%; position: relative;"
+              ></div>
             </div>
           </div>
           <h2 class="welcome-title">
@@ -320,5 +334,6 @@
   <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
   <script src="{% static 'chatboat/js/chat.js' %}"></script>
+  <script defer src="{% static 'frontend/split-text-widget.js' %}?v=7"></script>
 </body>
 </html>

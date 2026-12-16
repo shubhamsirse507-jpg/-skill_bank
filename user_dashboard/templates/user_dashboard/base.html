@@ -3,56 +3,64 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Skill-Verse — Skill Exchange Platform{% endblock %}</title>
+  <title>{% block title %}Skill-Verse — Skill Exchange Platform{% endblock %}</title>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons & FontAwesome -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Bootstrap Icons & FontAwesome -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'user_dashboard/css/dashboard.css' %}">
-    <link rel="stylesheet" href="{% static 'user_dashboard/css/responsive.css' %}">
-    {% block extra_css %}{% endblock %}
+  <!-- CSS -->
+  <link rel="stylesheet" href="{% static 'user_dashboard/css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'user_dashboard/css/responsive.css' %}">
+  {% block extra_css %}{% endblock %}
 
-    <style>
-        /* Global: floating chat button never overlaps content */
-        body { padding-bottom: 80px; }
-        @media (min-width: 769px) { body { padding-bottom: 0; } }
-    </style>
+  <style>
+    /* Global: floating chat button never overlaps content */
+    body {
+      padding-bottom: 80px;
+    }
+
+    @media (min-width: 769px) {
+      body {
+        padding-bottom: 0;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-    {% include 'partials/mobile_header.html' %}
+  {% include 'partials/mobile_header.html' %}
 
-    {% include 'user_dashboard/navbar.html' %}
+  {% include 'user_dashboard/navbar.html' %}
 
-    <div class="container-fluid p-0">
+  <div class="container-fluid p-0">
 
-        <!-- Horizontal Sidebar / Mobile dropdown menu -->
-        {% include 'user_dashboard/sidebar.html' %}
+    <!-- Horizontal Sidebar / Mobile dropdown menu -->
+    {% include 'user_dashboard/sidebar.html' %}
 
-        <!-- Dashboard Content -->
-        <main class="dashboard-bg p-4">
-            {% block content %}
-            {% endblock %}
-        </main>
+    <!-- Dashboard Content -->
+    <main class="dashboard-bg p-4">
+      {% block content %}
+      {% endblock %}
+    </main>
 
-    </div>
+  </div>
 
-    {% include 'user_dashboard/footer.html' %}
+  {% include 'user_dashboard/footer.html' %}
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'user_dashboard/js/dashboard.js' %}"></script>
     {% include 'partials/ux_enhancements.html' %}
     {% include 'partials/ai_widget.html' %}
+    <script defer src="{% static 'frontend/split-text-widget.js' %}?v=7"></script>
     {% if messages %}
     <div class="sv-toast-stack" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;min-width:260px;max-width:360px;">
       {% for message in messages %}
@@ -62,9 +70,11 @@
         </div>
       {% endfor %}
     </div>
-    <script>setTimeout(function(){document.querySelectorAll('.sv-toast-stack').forEach(function(s){s.style.opacity='0';s.style.transition='opacity 0.5s';setTimeout(function(){s.remove();},500);});},4500);</script>
-    {% endif %}
-    {% block extra_js %}{% endblock %}
+    {% endfor %}
+  </div>
+  <script>setTimeout(function () { document.querySelectorAll('.sv-toast-stack').forEach(function (s) { s.style.opacity = '0'; s.style.transition = 'opacity 0.5s'; setTimeout(function () { s.remove(); }, 500); }); }, 4500);</script>
+  {% endif %}
+  {% block extra_js %}{% endblock %}
 
 </body>
 
